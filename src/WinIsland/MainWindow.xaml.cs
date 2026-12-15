@@ -103,7 +103,16 @@ public partial class MainWindow : Window
             if (File.Exists(PetsPath))
             {
                 var saved = JsonSerializer.Deserialize<PetItem[]>(File.ReadAllText(PetsPath));
-                if (saved != null) foreach (var pet in saved) _pets.Add(pet);
+                if (saved != null) foreach (var pet in saved)
+                {
+                    if (pet.Emoji == "✳")
+                    {
+                        pet.Emoji = "claudecode";
+                        pet.Name = "Claude Code";
+                        pet.Color = "#D97757";
+                    }
+                    _pets.Add(pet);
+                }
             }
         }
         catch { SystemHint.Text = "Не удалось загрузить список питомцев."; }
@@ -125,7 +134,7 @@ public partial class MainWindow : Window
         if (PetPicker.SelectedItem is not ComboBoxItem choice) return;
         var emoji = choice.Tag?.ToString() ?? "🐾";
         var name = choice.Content?.ToString() ?? "Питомец";
-        var pet = new PetItem { Name = name, Emoji = emoji, IsVisible = true, Color = emoji == "◕" ? "#FFD54A" : emoji == "✳" ? "#FF8A45" : "#91A7FF" };
+        var pet = new PetItem { Name = name, Emoji = emoji, IsVisible = true, Color = emoji == "◕" ? "#FFD54A" : emoji == "claudecode" ? "#D97757" : "#91A7FF" };
         _pets.Add(pet);
         PetsList.SelectedItem = pet;
         SavePets(); UpdateActivePet();
@@ -159,13 +168,20 @@ public partial class MainWindow : Window
         if (PetsList?.SelectedItem is not PetItem pet || !pet.IsVisible)
         {
             ActivePetEmoji.Text = "＋";
+            ActivePetEmoji.Visibility = Visibility.Visible;
+            ActivePetClaudePath.Visibility = Visibility.Collapsed;
             ActivePetName.Text = "Питомец скрыт";
             PetMoodText.Text = "Выбери питомца и включи отображение.";
             if (PetVisibleCheck != null) PetVisibleCheck.IsChecked = false;
             return;
         }
-        ActivePetEmoji.Text = pet.Emoji;
-        ActivePetEmoji.Foreground = TryHexColor(pet.Color, out var petColor) ? new SolidColorBrush(petColor) : new SolidColorBrush(_themeAccent);
+        var isClaudeCode = pet.Emoji == "claudecode";
+        ActivePetEmoji.Visibility = isClaudeCode ? Visibility.Collapsed : Visibility.Visible;
+        ActivePetClaudePath.Visibility = isClaudeCode ? Visibility.Visible : Visibility.Collapsed;
+        ActivePetEmoji.Text = isClaudeCode ? "" : pet.Emoji;
+        var mascotBrush = TryHexColor(pet.Color, out var petColor) ? new SolidColorBrush(petColor) : new SolidColorBrush(_themeAccent);
+        ActivePetEmoji.Foreground = mascotBrush;
+        ActivePetClaudePath.Fill = mascotBrush;
         PetColorInput.Text = pet.Color;
         ActivePetName.Text = pet.Name;
         PetMoodText.Text = "Твой компаньон на полке ✨";
@@ -177,7 +193,7 @@ public partial class MainWindow : Window
             PetMoodText.Text = pet.Emoji switch
             {
                 "◕" => "Пакман охотится за точками! 🟡",
-                "✳" => "Клодик думает над новой идеей… ✨",
+                "claudecode" => "Claude Code готов помочь с кодом. 🧡",
                 _ => $"{pet.Name} машет тебе лапкой!"
             };
     }
@@ -326,6 +342,7 @@ public partial class MainWindow : Window
         }
         pet.Color = PetColorInput.Text.Trim();
         ActivePetEmoji.Foreground = new SolidColorBrush(color);
+        ActivePetClaudePath.Fill = new SolidColorBrush(color);
         PetsList.Items.Refresh();
         SavePets();
         PetMoodText.Text = "Цвет питомца обновлён! 🎨";
@@ -561,7 +578,7 @@ public partial class MainWindow : Window
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
     public sealed class ThemeSettings { public string Background { get; set; } = "#0B0D12"; public string Card { get; set; } = "#292A30"; public string Accent { get; set; } = "#91A7FF"; public bool GlassEnabled { get; set; } = true; public int FoldedOpacity { get; set; } = 94; public int ExpandedOpacity { get; set; } = 92; public double Scale { get; set; } = 100; }
-    public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string Color { get; set; } = "#91A7FF"; public string DisplayName => $"{Emoji}  {Name}"; }
+    public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string Color { get; set; } = "#91A7FF"; public string DisplayName => Emoji == "claudecode" ? $"🟠  {Name}" : $"{Emoji}  {Name}"; }
     public sealed class NoteItem { public string Title { get; set; } = "Новая заметка"; public string Body { get; set; } = ""; }
     public sealed class ClipboardItem
     {
