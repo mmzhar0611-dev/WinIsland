@@ -163,6 +163,32 @@ public partial class MainWindow : Window
         AiPanel.Visibility = Visibility.Collapsed;
         ControlPanel.Visibility = Visibility.Collapsed;
         panel.Visibility = Visibility.Visible;
+
+        var activeButton = panel == HomePanel ? HomeNavButton
+            : panel == ClipboardPanel ? ClipboardNavButton
+            : panel == ShelfPanel ? ShelfNavButton
+            : panel == TextPanel ? TextNavButton
+            : panel == NotesPanel ? NotesNavButton
+            : panel == TimerPanel ? TimerNavButton
+            : panel == AiPanel ? AiNavButton
+            : ControlNavButton;
+
+        Button[] navigationButtons =
+        {
+            HomeNavButton, ClipboardNavButton, ShelfNavButton, TextNavButton,
+            NotesNavButton, TimerNavButton, AiNavButton, ControlNavButton
+        };
+
+        foreach (var button in navigationButtons)
+        {
+            var selected = button == activeButton;
+            button.Background = selected
+                ? new SolidColorBrush(Color.FromRgb(48, 53, 72))
+                : Brushes.Transparent;
+            button.Foreground = selected
+                ? Brushes.White
+                : new SolidColorBrush(Color.FromRgb(155, 157, 167));
+        }
     }
     private void HomeTab_Click(object sender, RoutedEventArgs e) => ShowPanel(HomePanel);
     private void ClipboardTab_Click(object sender, RoutedEventArgs e) => ShowPanel(ClipboardPanel);
