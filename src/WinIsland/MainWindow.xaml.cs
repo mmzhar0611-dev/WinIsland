@@ -21,9 +21,12 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly ObservableCollection<NoteItem> _notes = new();
     private readonly ObservableCollection<ClipboardItem> _clipboardItems = new();
+    private readonly ObservableCollection<PetItem> _pets = new();
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinIsland");
     private string NotesPath => Path.Combine(_dataDirectory, "notes.json");
     private string ClipboardPath => Path.Combine(_dataDirectory, "clipboard.json");
+    private string PetsPath => Path.Combine(_dataDirectory, "pets.json");
+    private string ThemePath => Path.Combine(_dataDirectory, "theme.json");
     private bool _isExpanded, _loadingNote, _clipboardEnabled, _timerRunning;
     private int _selectedNote = -1;
     private int _remainingSeconds = 25 * 60;
@@ -38,6 +41,9 @@ public partial class MainWindow : Window
         UpdateClock();
         LoadNotes();
         LoadClipboardHistory();
+        LoadPets();
+        LoadTheme();
+        PetsList.ItemsSource = _pets;
         NotesList.ItemsSource = _notes;
         ClipboardList.ItemsSource = _clipboardItems;
         RefreshMemoryStats();
@@ -84,6 +90,167 @@ public partial class MainWindow : Window
     private void TimerTab_Click(object sender, RoutedEventArgs e) => ShowPanel(TimerPanel);
     private void AiTab_Click(object sender, RoutedEventArgs e) => ShowPanel(AiPanel);
     private void ControlTab_Click(object sender, RoutedEventArgs e) => ShowPanel(ControlPanel);
+
+
+    private void LoadPets()
+    {
+        try
+        {
+            if (File.Exists(PetsPath))
+            {
+                var saved = JsonSerializer.Deserialize<PetItem[]>(File.ReadAllText(PetsPath));
+                if (saved != null) foreach (var pet in saved) _pets.Add(pet);
+            }
+        }
+        catch { SystemHint.Text = "Не удалось загрузить список питомцев."; }
+        if (_pets.Count == 0)
+        {
+            _pets.Add(new PetItem { Name = "Котик", Emoji = "🐱", IsVisible = true });
+            SavePets();
+        }
+        if (_pets.Count > 0) PetsList.SelectedIndex = 0;
+        UpdateActivePet();
+    }
+    private void SavePets()
+    {
+        try { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(PetsPath, JsonSerializer.Serialize(_pets)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { PetMoodText.Text = "Не удалось сохранить питомцев."; }
+    }
+    private void AddPet_Click(object sender, RoutedEventArgs e)
+    {
+        if (PetPicker.SelectedItem is not ComboBoxItem choice) return;
+        var emoji = choice.Tag?.ToString() ?? "🐾";
+        var name = choice.Content?.ToString() ?? "Питомец";
+        var pet = new PetItem { Name = name, Emoji = emoji, IsVisible = true };
+        _pets.Add(pet);
+        PetsList.SelectedItem = pet;
+        SavePets(); UpdateActivePet();
+    }
+    private void RemovePet_Click(object sender, RoutedEventArgs e)
+    {
+        if (PetsList.SelectedItem is not PetItem pet) return;
+        var index = _pets.IndexOf(pet);
+        _pets.Remove(pet);
+        if (_pets.Count == 0) _pets.Add(new PetItem { Name = "Котик", Emoji = "🐱", IsVisible = true });
+        PetsList.SelectedIndex = Math.Min(index, _pets.Count - 1);
+        SavePets(); UpdateActivePet();
+    }
+    private void PetsList_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActivePet();
+    private void PetVisibility_Changed(object sender, RoutedEventArgs e)
+    {
+        if (PetsList?.SelectedItem is not PetItem pet || PetVisibleCheck == null) return;
+        pet.IsVisible = PetVisibleCheck.IsChecked == true;
+        SavePets(); UpdateActivePet();
+    }
+    private void HideActivePet_Click(object sender, RoutedEventArgs e)
+    {
+        if (PetsList.SelectedItem is not PetItem pet) return;
+        pet.IsVisible = false;
+        PetVisibleCheck.IsChecked = false;
+        SavePets(); UpdateActivePet();
+    }
+    private void UpdateActivePet()
+    {
+        if (ActivePetEmoji == null || ActivePetName == null) return;
+        if (PetsList?.SelectedItem is not PetItem pet || !pet.IsVisible)
+        {
+            ActivePetEmoji.Text = "＋";
+            ActivePetName.Text = "Питомец скрыт";
+            PetMoodText.Text = "Выбери питомца и включи отображение.";
+            if (PetVisibleCheck != null) PetVisibleCheck.IsChecked = false;
+            return;
+        }
+        ActivePetEmoji.Text = pet.Emoji;
+        ActivePetName.Text = pet.Name;
+        PetMoodText.Text = "Твой компаньон на полке ✨";
+        if (PetVisibleCheck != null) PetVisibleCheck.IsChecked = true;
+    }
+    private void Pet_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (PetsList.SelectedItem is PetItem pet && pet.IsVisible)
+            PetMoodText.Text = $"{pet.Name} машет тебе лапкой!";
+    }
+
+    private void LoadTheme()
+    {
+        try
+        {
+            if (File.Exists(ThemePath))
+            {
+                var theme = JsonSerializer.Deserialize<ThemeSettings>(File.ReadAllText(ThemePath));
+                if (theme != null)
+                {
+                    ThemeBackgroundInput.Text = theme.Background;
+                    ThemeCardInput.Text = theme.Card;
+                    ThemeAccentInput.Text = theme.Accent;
+                }
+            }
+        }
+        catch { ThemeStatus.Text = "Не удалось прочитать тему; используются стандартные цвета."; }
+        ApplyThemeColors(ThemeBackgroundInput.Text, ThemeCardInput.Text, ThemeAccentInput.Text, false);
+    }
+    private void SaveTheme()
+    {
+        try
+        {
+            Directory.CreateDirectory(_dataDirectory);
+            File.WriteAllText(ThemePath, JsonSerializer.Serialize(new ThemeSettings
+            {
+                Background = ThemeBackgroundInput.Text, Card = ThemeCardInput.Text, Accent = ThemeAccentInput.Text
+            }));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ThemeStatus.Text = "Не удалось сохранить тему."; }
+    }
+    private static bool TryHexColor(string value, out Color color)
+    {
+        color = Colors.Transparent;
+        var hex = (value ?? "").Trim().TrimStart('#');
+        if (hex.Length != 6 || !uint.TryParse(hex, System.Globalization.NumberStyles.HexNumber,
+            System.Globalization.CultureInfo.InvariantCulture, out var rgb)) return false;
+        color = Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        return true;
+    }
+    private void ApplyThemeColors(string backgroundHex, string cardHex, string accentHex, bool showStatus)
+    {
+        if (!TryHexColor(backgroundHex, out var background) ||
+            !TryHexColor(cardHex, out var card) ||
+            !TryHexColor(accentHex, out var accent))
+        {
+            if (showStatus) ThemeStatus.Text = "Неверный формат. Используй HEX вида #91A7FF.";
+            return;
+        }
+        var card2 = Color.FromRgb((byte)Math.Min(255, card.R + 13), (byte)Math.Min(255, card.G + 13), (byte)Math.Min(255, card.B + 13));
+        Resources["Panel"] = new SolidColorBrush(card);
+        Resources["Panel2"] = new SolidColorBrush(card2);
+        Resources["Muted"] = new SolidColorBrush(Color.FromRgb(
+            (byte)((card.R + 146) / 2), (byte)((card.G + 147) / 2), (byte)((card.B + 157) / 2)));
+        Resources["Accent"] = new SolidColorBrush(accent);
+        IslandShell.Background = new SolidColorBrush(Color.FromArgb(242, background.R, background.G, background.B));
+        IslandShell.BorderBrush = new SolidColorBrush(Color.FromArgb(105, accent.R, accent.G, accent.B));
+        ClockText.Foreground = new SolidColorBrush(accent);
+        ActivePetName.Foreground = new SolidColorBrush(accent);
+        if (showStatus) ThemeStatus.Text = "Тема применена и сохранена. ✨";
+    }
+    private void ApplyTheme_Click(object sender, RoutedEventArgs e)
+    {
+        ApplyThemeColors(ThemeBackgroundInput.Text, ThemeCardInput.Text, ThemeAccentInput.Text, true);
+        if (ThemeStatus.Text.StartsWith("Тема применена")) SaveTheme();
+    }
+    private void ThemePreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is string accent)
+        {
+            ThemeAccentInput.Text = accent;
+            ApplyTheme_Click(sender, e);
+        }
+    }
+    private void ResetTheme_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeBackgroundInput.Text = "#0B0D12";
+        ThemeCardInput.Text = "#292A30";
+        ThemeAccentInput.Text = "#91A7FF";
+        ApplyTheme_Click(sender, e);
+    }
 
     private void LoadNotes()
     {
@@ -303,7 +470,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveNotes(); SaveClipboardHistory(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop();
+        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop();
     }
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
@@ -314,6 +481,8 @@ public partial class MainWindow : Window
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
+    public sealed class ThemeSettings { public string Background { get; set; } = "#0B0D12"; public string Card { get; set; } = "#292A30"; public string Accent { get; set; } = "#91A7FF"; }
+    public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string DisplayName => $"{Emoji}  {Name}"; }
     public sealed class NoteItem { public string Title { get; set; } = "Новая заметка"; public string Body { get; set; } = ""; }
     public sealed class ClipboardItem
     {
