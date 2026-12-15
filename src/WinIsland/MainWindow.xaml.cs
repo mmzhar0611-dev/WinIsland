@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromMilliseconds(900) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _petAnimationTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
+    private int _petAnimationFrame;
     private readonly ObservableCollection<NoteItem> _notes = new();
     private readonly ObservableCollection<ClipboardItem> _clipboardItems = new();
     private readonly ObservableCollection<PetItem> _pets = new();
@@ -41,6 +43,8 @@ public partial class MainWindow : Window
         _clockTimer.Start();
         _clipboardTimer.Tick += (_, _) => CaptureClipboardIfEnabled();
         _focusTimer.Tick += (_, _) => TickFocusTimer();
+        _petAnimationTimer.Tick += (_, _) => AnimateShelfPet();
+        _petAnimationTimer.Start();
         UpdateClock();
         LoadNotes();
         LoadClipboardHistory();
@@ -179,6 +183,7 @@ public partial class MainWindow : Window
         ActivePetEmoji.Visibility = isClaudeCode ? Visibility.Collapsed : Visibility.Visible;
         ActivePetClaudePath.Visibility = isClaudeCode ? Visibility.Visible : Visibility.Collapsed;
         ActivePetEmoji.Text = isClaudeCode ? "" : pet.Emoji;
+        ActivePetVisual.RenderTransform = new ScaleTransform(1, 1);
         var mascotBrush = TryHexColor(pet.Color, out var petColor) ? new SolidColorBrush(petColor) : new SolidColorBrush(_themeAccent);
         ActivePetEmoji.Foreground = mascotBrush;
         ActivePetClaudePath.Fill = mascotBrush;
@@ -187,6 +192,28 @@ public partial class MainWindow : Window
         PetMoodText.Text = "Твой компаньон на полке ✨";
         if (PetVisibleCheck != null) PetVisibleCheck.IsChecked = true;
     }
+    private void AnimateShelfPet()
+    {
+        if (PetsList?.SelectedItem is not PetItem pet || !pet.IsVisible || ActivePetVisual == null) return;
+        _petAnimationFrame = (_petAnimationFrame + 1) % 24;
+        var pulse = 1.0 + 0.045 * Math.Sin(_petAnimationFrame * Math.PI / 12.0);
+        ActivePetVisual.RenderTransform = new ScaleTransform(pulse, pulse);
+        if (pet.Emoji == "◕")
+        {
+            ActivePetEmoji.Text = (_petAnimationFrame % 4) switch
+            {
+                0 => "◕",
+                1 => "◔",
+                2 => "◑",
+                _ => "◔"
+            };
+        }
+        else if (pet.Emoji == "claudecode")
+        {
+            ActivePetClaudePath.Opacity = 0.86 + 0.14 * pulse;
+        }
+    }
+
     private void Pet_MouseEnter(object sender, MouseEventArgs e)
     {
         if (PetsList.SelectedItem is PetItem pet && pet.IsVisible)
@@ -566,7 +593,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop();
+        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop(); _petAnimationTimer.Stop();
     }
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
