@@ -20,25 +20,34 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore src/WinIsland/WinIsland.csproj
       - name: Build
-        run: dotnet build src/WinIsland/WinIsland.csproj -c Release
+        run: dotnet build src/WinIsland/WinIsland.csproj -c Release --no-restore
       - name: Publish self-contained Windows x64 app
-        run: dotnet publish src/WinIsland/WinIsland.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/WinIsland
+        run: dotnet publish src/WinIsland/WinIsland.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:PublishTrimmed=false -o artifacts/WinIsland
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build Windows installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer/WinIsland.iss"
           if (!(Test-Path "artifacts/WinIsland-Setup.exe")) { throw "Installer output was not created." }
+      - name: Generate SHA256 checksums
+        shell: pwsh
+        run: |
+          Get-FileHash "artifacts/WinIsland-Setup.exe" -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  WinIsland-Setup.exe" } |
+            Set-Content "artifacts/SHA256SUMS.txt"
       - name: Upload installer and portable build
         uses: actions/upload-artifact@v4
         with:
           name: WinIsland-Windows-x64
           path: |
             artifacts/WinIsland-Setup.exe
+            artifacts/SHA256SUMS.txt
             artifacts/WinIsland/
           if-no-files-found: error
           retention-days: 30
