@@ -78,8 +78,8 @@ public partial class MainWindow : Window
     {
         _isExpanded = !_isExpanded;
         Workspace.Visibility = _isExpanded ? Visibility.Visible : Visibility.Collapsed;
-        Width = _isExpanded ? 900 : 420;
-        Height = _isExpanded ? 620 : 72;
+        Width = _isExpanded ? 980 : 260;
+        Height = _isExpanded ? 650 : 72;
         ExpandButton.Content = _isExpanded ? "⌃" : "⌄";
         IslandShell.CornerRadius = new CornerRadius(_isExpanded ? 28 : 36);
         ApplyGlass(false);
