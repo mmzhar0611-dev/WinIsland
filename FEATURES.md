@@ -12,6 +12,9 @@ The UI and feature inspiration comes from the user's screenshots and public feat
 - [x] RAM usage monitor
 - [x] Shelf pets: add, select, hide/show, remove and save locally
 - [x] Full island color customization: background, cards and accent HEX colors with presets and persistent settings
+- [x] Optional glass-like translucent mode with separate folded/expanded opacity controls
+- [x] Island scale control (80–140%)
+- [x] Shelf character colors with Pacman and original Clodik mascot variants
 - [x] Quick links to Windows Wi-Fi, Bluetooth, theme, VPN, display, sound, notifications and power settings
 - [x] AI chat interface shell (AI provider is not connected yet)
 
@@ -25,7 +28,12 @@ The UI and feature inspiration comes from the user's screenshots and public feat
 - [ ] CPU/GPU/network monitoring and Bluetooth battery cards
 - [ ] Weather, notifications and command palette
 - [ ] Tray icon, autostart, hotkeys and multi-monitor placement
-- [ ] Theme editor, widget builder and signed extension system
+- [ ] True backdrop blur / Windows Mica or Acrylic material integration (current glass mode is translucent, not a live background blur)
+- [ ] Character animations, additional poses and cursor/music reactions
+- [ ] Theme editor with named theme profiles, widget builder and signed extension system
+- [ ] Configurable hotkeys, auto-hide, through-click mode and multi-monitor placement
+- [ ] Player controls, per-app volume, CPU/GPU/network metrics and device battery
+- [ ] QR-based phone transfer and reminders
 - [ ] Game mode and focus profiles
 
 ## Privacy and safety
