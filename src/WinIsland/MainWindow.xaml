@@ -7,12 +7,12 @@
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
-        <SolidColorBrush x:Key="Panel" Color="#FF17191F"/>
-        <SolidColorBrush x:Key="Panel2" Color="#FF22252D"/>
-        <SolidColorBrush x:Key="Muted" Color="#FF858B98"/>
+        <SolidColorBrush x:Key="Panel" Color="#FF171B24"/>
+        <SolidColorBrush x:Key="Panel2" Color="#FF252B38"/>
+        <SolidColorBrush x:Key="Muted" Color="#FF9AA4B6"/>
         <SolidColorBrush x:Key="Accent" Color="#FFB7C4FF"/>
-        <LinearGradientBrush x:Key="IslandSurface" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F91A1D24" Offset="0"/><GradientStop Color="#F908090D" Offset="1"/></LinearGradientBrush>
-        <DropShadowEffect x:Key="IslandShadow" Color="#FF000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
+        <LinearGradientBrush x:Key="IslandSurface" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F91C2330" Offset="0"/><GradientStop Color="#F90C1018" Offset="0.55"/><GradientStop Color="#F9070A10" Offset="1"/></LinearGradientBrush>
+        <DropShadowEffect x:Key="IslandShadow" Color="#FF000000" BlurRadius="42" ShadowDepth="12" Opacity="0.68"/>
         <Style x:Key="NavButton" TargetType="Button">
             <Setter Property="Foreground" Value="#FF9299A8"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -71,8 +71,8 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <Border x:Name="IslandShell" Background="{DynamicResource IslandSurface}" BorderBrush="#FF343944"
-            BorderThickness="1" CornerRadius="36" Padding="16" Effect="{DynamicResource IslandShadow}">
+    <Border x:Name="IslandShell" Background="{DynamicResource IslandSurface}" BorderBrush="#FF465064"
+            BorderThickness="1" CornerRadius="32" Padding="18" Effect="{DynamicResource IslandShadow}" MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave">
         <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid>
@@ -88,7 +88,7 @@
                         Cursor="Hand" Click="ExpandButton_Click"/>
             </Grid>
             <Grid x:Name="Workspace" Grid.Row="1" Visibility="Collapsed" Margin="0,16,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="154"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="176"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Background="#6610141B" CornerRadius="18" Padding="7" Margin="0,0,12,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
