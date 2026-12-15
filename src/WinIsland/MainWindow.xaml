@@ -10,19 +10,68 @@
         <SolidColorBrush x:Key="Panel2" Color="#FF22252D"/>
         <SolidColorBrush x:Key="Muted" Color="#FF858B98"/>
         <SolidColorBrush x:Key="Accent" Color="#FFB7C4FF"/>
+        <LinearGradientBrush x:Key="IslandSurface" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F91A1D24" Offset="0"/><GradientStop Color="#F908090D" Offset="1"/></LinearGradientBrush>
+        <DropShadowEffect x:Key="IslandShadow" Color="#FF000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
         <Style x:Key="NavButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#FF9CA3B1"/><Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="13,10"/>
-            <Setter Property="Margin" Value="3"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FF9299A8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavSurface" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background" Value="#FF242832"/>
+                                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background" Value="#FF343B4B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="TileButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#FFF4F5F8"/><Setter Property="Background" Value="{DynamicResource Panel2}"/>
-            <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#FF30343D"/><Setter Property="Padding" Value="14"/>
-            <Setter Property="Margin" Value="5"/><Setter Property="FontSize" Value="12"/><Setter Property="MinHeight" Value="76"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FFF2F4F8"/>
+            <Setter Property="Background" Value="{DynamicResource Panel2}"/>
+            <Setter Property="BorderBrush" Value="#FF303541"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="76"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="TileSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="15" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TileSurface" Property="Background" Value="#FF2D323D"/>
+                                <Setter TargetName="TileSurface" Property="BorderBrush" Value="#FF59647B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="TileSurface" Property="Background" Value="#FF394253"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
-    <Border x:Name="IslandShell" Background="#F208090C" BorderBrush="#FF292C34"
-            BorderThickness="1" CornerRadius="36" Padding="16">
+    <Border x:Name="IslandShell" Background="{DynamicResource IslandSurface}" BorderBrush="#FF343944"
+            BorderThickness="1" CornerRadius="36" Padding="16" Effect="{DynamicResource IslandShadow}">
         <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid>
