@@ -4,10 +4,12 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace WinIsland;
@@ -15,42 +17,47 @@ namespace WinIsland;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromMilliseconds(900) };
+    private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly ObservableCollection<NoteItem> _notes = new();
-    private readonly string _notesPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "WinIsland", "notes.json");
-    private bool _isExpanded;
-    private bool _loadingNote;
+    private readonly ObservableCollection<ClipboardItem> _clipboardItems = new();
+    private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinIsland");
+    private string NotesPath => Path.Combine(_dataDirectory, "notes.json");
+    private string ClipboardPath => Path.Combine(_dataDirectory, "clipboard.json");
+    private bool _isExpanded, _loadingNote, _clipboardEnabled, _timerRunning;
     private int _selectedNote = -1;
+    private int _remainingSeconds = 25 * 60;
 
     public MainWindow()
     {
         InitializeComponent();
         _clockTimer.Tick += (_, _) => UpdateClock();
         _clockTimer.Start();
+        _clipboardTimer.Tick += (_, _) => CaptureClipboardIfEnabled();
+        _focusTimer.Tick += (_, _) => TickFocusTimer();
         UpdateClock();
         LoadNotes();
+        LoadClipboardHistory();
         NotesList.ItemsSource = _notes;
+        ClipboardList.ItemsSource = _clipboardItems;
         RefreshMemoryStats();
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e) => PositionIsland();
-
     private void PositionIsland()
     {
         var area = SystemParameters.WorkArea;
         Left = area.Left + (area.Width - Width) / 2;
         Top = area.Top + 8;
     }
-
     private void UpdateClock() => ClockText.Text = DateTime.Now.ToString("HH:mm");
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e)
     {
         _isExpanded = !_isExpanded;
         Workspace.Visibility = _isExpanded ? Visibility.Visible : Visibility.Collapsed;
-        Width = _isExpanded ? 680 : 380;
-        Height = _isExpanded ? 500 : 64;
+        Width = _isExpanded ? 760 : 380;
+        Height = _isExpanded ? 540 : 64;
         ExpandButton.Content = _isExpanded ? "⌃" : "⌄";
         IslandShell.CornerRadius = new CornerRadius(_isExpanded ? 24 : 32);
         PositionIsland();
@@ -60,14 +67,21 @@ public partial class MainWindow : Window
     private void ShowPanel(UIElement panel)
     {
         HomePanel.Visibility = Visibility.Collapsed;
+        ClipboardPanel.Visibility = Visibility.Collapsed;
+        ShelfPanel.Visibility = Visibility.Collapsed;
+        TextPanel.Visibility = Visibility.Collapsed;
         NotesPanel.Visibility = Visibility.Collapsed;
+        TimerPanel.Visibility = Visibility.Collapsed;
         AiPanel.Visibility = Visibility.Collapsed;
         ControlPanel.Visibility = Visibility.Collapsed;
         panel.Visibility = Visibility.Visible;
     }
-
     private void HomeTab_Click(object sender, RoutedEventArgs e) => ShowPanel(HomePanel);
+    private void ClipboardTab_Click(object sender, RoutedEventArgs e) => ShowPanel(ClipboardPanel);
+    private void ShelfTab_Click(object sender, RoutedEventArgs e) => ShowPanel(ShelfPanel);
+    private void TextTab_Click(object sender, RoutedEventArgs e) => ShowPanel(TextPanel);
     private void NotesTab_Click(object sender, RoutedEventArgs e) => ShowPanel(NotesPanel);
+    private void TimerTab_Click(object sender, RoutedEventArgs e) => ShowPanel(TimerPanel);
     private void AiTab_Click(object sender, RoutedEventArgs e) => ShowPanel(AiPanel);
     private void ControlTab_Click(object sender, RoutedEventArgs e) => ShowPanel(ControlPanel);
 
@@ -75,123 +89,209 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (!File.Exists(_notesPath)) return;
-            var saved = JsonSerializer.Deserialize<NoteItem[]>(File.ReadAllText(_notesPath));
-            if (saved is null) return;
-            foreach (var note in saved) _notes.Add(note);
+            if (!File.Exists(NotesPath)) return;
+            var saved = JsonSerializer.Deserialize<NoteItem[]>(File.ReadAllText(NotesPath));
+            if (saved != null) foreach (var note in saved) _notes.Add(note);
         }
-        catch { /* A damaged notes file must not prevent the app from opening. */ }
+        catch { SystemHint.Text = "Не удалось прочитать файл заметок; приложение продолжит работу."; }
     }
-
     private void SaveNotes()
     {
-        try
-        {
-            var directory = Path.GetDirectoryName(_notesPath)!;
-            Directory.CreateDirectory(directory);
-            File.WriteAllText(_notesPath, JsonSerializer.Serialize(_notes));
-        }
-        catch (IOException) { SystemHint.Text = "Не удалось сохранить заметки. Проверь доступ к папке приложения."; }
-        catch (UnauthorizedAccessException) { SystemHint.Text = "Нет доступа к папке заметок."; }
+        try { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(NotesPath, JsonSerializer.Serialize(_notes)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { SystemHint.Text = "Не удалось сохранить заметки."; }
     }
-
     private void NewNote_Click(object sender, RoutedEventArgs e)
     {
-        var note = new NoteItem { Title = "Новая заметка", Body = "" };
+        var note = new NoteItem { Title = "Новая заметка" };
         _notes.Insert(0, note);
         NotesList.SelectedIndex = 0;
         ShowPanel(NotesPanel);
-        NoteTitle.Focus();
-        NoteTitle.SelectAll();
+        NoteTitle.Focus(); NoteTitle.SelectAll();
         SaveNotes();
     }
-
+    private void DeleteNote_Click(object sender, RoutedEventArgs e)
+    {
+        if (NotesList.SelectedItem is not NoteItem note) return;
+        var index = _notes.IndexOf(note);
+        _notes.Remove(note);
+        _selectedNote = -1;
+        _loadingNote = true; NoteTitle.Clear(); NoteBody.Clear(); _loadingNote = false;
+        if (_notes.Count > 0) NotesList.SelectedIndex = Math.Min(index, _notes.Count - 1);
+        SaveNotes();
+    }
     private void NotesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (NotesList.SelectedItem is not NoteItem note) return;
         _selectedNote = _notes.IndexOf(note);
-        _loadingNote = true;
-        NoteTitle.Text = note.Title;
-        NoteBody.Text = note.Body;
-        _loadingNote = false;
+        _loadingNote = true; NoteTitle.Text = note.Title; NoteBody.Text = note.Body; _loadingNote = false;
     }
-
     private void NoteEditor_Changed(object sender, TextChangedEventArgs e)
     {
         if (_loadingNote || _selectedNote < 0 || _selectedNote >= _notes.Count) return;
         _notes[_selectedNote].Title = string.IsNullOrWhiteSpace(NoteTitle.Text) ? "Без названия" : NoteTitle.Text;
         _notes[_selectedNote].Body = NoteBody.Text;
-        NotesList.Items.Refresh();
-        SaveNotes();
+        NotesList.Items.Refresh(); SaveNotes();
     }
 
-    private void SendChat_Click(object sender, RoutedEventArgs e) => SendChatMessage();
+    private void ClipboardCapture_Changed(object sender, RoutedEventArgs e)
+    {
+        _clipboardEnabled = ClipboardCaptureCheck.IsChecked == true;
+        if (_clipboardEnabled) _clipboardTimer.Start(); else _clipboardTimer.Stop();
+        SystemHint.Text = _clipboardEnabled
+            ? "История буфера включена. Данные остаются на этом ПК."
+            : "История буфера выключена.";
+    }
+    private void CaptureClipboardIfEnabled()
+    {
+        if (!_clipboardEnabled || !IsLoaded) return;
+        try
+        {
+            if (!Clipboard.ContainsText()) return;
+            var value = Clipboard.GetText();
+            if (string.IsNullOrWhiteSpace(value) || value.Length > 12000) return;
+            if (_clipboardItems.Count > 0 && _clipboardItems[0].Content == value) return;
+            _clipboardItems.Insert(0, new ClipboardItem { Content = value, CreatedAt = DateTime.Now });
+            while (_clipboardItems.Count > 100) _clipboardItems.RemoveAt(_clipboardItems.Count - 1);
+            SaveClipboardHistory();
+            ApplyClipboardFilter();
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException) { }
+    }
+    private void LoadClipboardHistory()
+    {
+        try
+        {
+            if (!File.Exists(ClipboardPath)) return;
+            var saved = JsonSerializer.Deserialize<ClipboardItem[]>(File.ReadAllText(ClipboardPath));
+            if (saved != null) foreach (var item in saved.Take(100)) _clipboardItems.Add(item);
+        }
+        catch { /* Ignore malformed local history. */ }
+    }
+    private void SaveClipboardHistory()
+    {
+        try { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(ClipboardPath, JsonSerializer.Serialize(_clipboardItems)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { SystemHint.Text = "Не удалось сохранить историю буфера."; }
+    }
+    private void ClipboardSearch_Changed(object sender, TextChangedEventArgs e) => ApplyClipboardFilter();
+    private void ApplyClipboardFilter()
+    {
+        var query = ClipboardSearch.Text?.Trim() ?? "";
+        var filtered = _clipboardItems.Where(x => query.Length == 0 || x.Content.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        ClipboardList.ItemsSource = filtered;
+    }
+    private void ClipboardList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ClipboardList.SelectedItem is not ClipboardItem item) return;
+        try { Clipboard.SetText(item.Content); SystemHint.Text = "Текст возвращён в буфер обмена."; }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException) { SystemHint.Text = "Не удалось записать в буфер обмена."; }
+    }
+    private void ClearClipboard_Click(object sender, RoutedEventArgs e)
+    {
+        _clipboardItems.Clear(); SaveClipboardHistory(); ApplyClipboardFilter();
+    }
 
+    private void TextToolInput_Changed(object sender, TextChangedEventArgs e)
+    {
+        var value = TextToolInput.Text ?? "";
+        var words = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        TextStats.Text = $"{value.Length} символов · {words} слов";
+    }
+    private void TransformText(Func<string, string> transform)
+    {
+        try { TextToolInput.Text = transform(TextToolInput.Text); TextToolInput.CaretIndex = TextToolInput.Text.Length; }
+        catch (Exception ex) when (ex is JsonException or FormatException) { SystemHint.Text = "Не удалось выполнить преобразование: проверь исходный текст."; }
+    }
+    private void UpperText_Click(object sender, RoutedEventArgs e) => TransformText(s => s.ToUpperInvariant());
+    private void LowerText_Click(object sender, RoutedEventArgs e) => TransformText(s => s.ToLowerInvariant());
+    private void TitleText_Click(object sender, RoutedEventArgs e) => TransformText(s => System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s.ToLower()));
+    private void RemoveLines_Click(object sender, RoutedEventArgs e) => TransformText(s => string.Join(" ", s.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries)));
+    private void TrimSpaces_Click(object sender, RoutedEventArgs e) => TransformText(s => string.Join(" ", s.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+    private void JsonPretty_Click(object sender, RoutedEventArgs e) => TransformText(s => JsonSerializer.Serialize(JsonDocument.Parse(s).RootElement, new JsonSerializerOptions { WriteIndented = true }));
+    private void JsonCompact_Click(object sender, RoutedEventArgs e) => TransformText(s => JsonSerializer.Serialize(JsonDocument.Parse(s).RootElement));
+    private void Base64Decode_Click(object sender, RoutedEventArgs e) => TransformText(s => Encoding.UTF8.GetString(Convert.FromBase64String(s.Trim())));
+    private void Base64Encode_Click(object sender, RoutedEventArgs e) => TransformText(s => Convert.ToBase64String(Encoding.UTF8.GetBytes(s)));
+    private void CopyText_Click(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(TextToolInput.Text ?? ""); SystemHint.Text = "Результат скопирован."; }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException) { SystemHint.Text = "Не удалось скопировать текст."; }
+    }
+
+    private void TimerPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || !int.TryParse(button.Tag?.ToString(), out var minutes)) return;
+        _focusTimer.Stop(); _timerRunning = false; _remainingSeconds = minutes * 60; UpdateTimerDisplay();
+        TimerStatus.Text = $"Установлено {minutes} минут.";
+    }
+    private void TimerStartPause_Click(object sender, RoutedEventArgs e)
+    {
+        _timerRunning = !_timerRunning;
+        if (_timerRunning) { _focusTimer.Start(); TimerStatus.Text = "Фокус-сессия идёт."; }
+        else { _focusTimer.Stop(); TimerStatus.Text = "Таймер на паузе."; }
+    }
+    private void TimerReset_Click(object sender, RoutedEventArgs e)
+    {
+        _focusTimer.Stop(); _timerRunning = false; _remainingSeconds = 25 * 60; UpdateTimerDisplay(); TimerStatus.Text = "Таймер сброшен.";
+    }
+    private void TickFocusTimer()
+    {
+        if (_remainingSeconds > 0) _remainingSeconds--;
+        UpdateTimerDisplay();
+        if (_remainingSeconds == 0)
+        {
+            _focusTimer.Stop(); _timerRunning = false; TimerStatus.Text = "Время вышло! Сделай небольшой перерыв.";
+            System.Media.SystemSounds.Asterisk.Play();
+            MessageBox.Show(this, "Фокус-сессия завершена.", "WinIsland", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+    private void UpdateTimerDisplay() => TimerDisplay.Text = $"{_remainingSeconds / 60:00}:{_remainingSeconds % 60:00}";
+
+    private void SendChat_Click(object sender, RoutedEventArgs e) => SendChatMessage();
     private void ChatInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && !Keyboard.IsKeyDown(Key.LeftShift) && !Keyboard.IsKeyDown(Key.RightShift))
-        {
-            e.Handled = true;
-            SendChatMessage();
-        }
+        { e.Handled = true; SendChatMessage(); }
     }
-
     private void SendChatMessage()
     {
         var message = ChatInput.Text.Trim();
         if (message.Length == 0) return;
-        AddChatBubble("Ты", message, true);
-        ChatInput.Clear();
-        AddChatBubble("Система", "Интерфейс чата готов. Подключение AI-модели ещё не реализовано — добавим выбор провайдера и безопасное хранение ключа в следующем этапе.", false);
+        AddChatBubble("Ты", message, true); ChatInput.Clear();
+        AddChatBubble("WinIsland", "Чат-интерфейс работает, но AI-провайдер пока не подключён. Это будет отдельная настройка.", false);
     }
-
     private void AddChatBubble(string author, string message, bool user)
     {
         var card = new Border
         {
-            Background = user ? System.Windows.Media.Brushes.DarkSlateBlue : System.Windows.Media.Brushes.Transparent,
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(9),
-            Margin = new Thickness(0, 3, 0, 7),
-            Child = new StackPanel
+            Background = user ? Brushes.DarkSlateBlue : Brushes.Transparent, CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(9), Margin = new Thickness(0, 3, 0, 7),
+            Child = new StackPanel { Children =
             {
-                Children =
-                {
-                    new TextBlock { Text = author, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = System.Windows.Media.Brushes.LightSteelBlue },
-                    new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0,3,0,0) }
-                }
-            }
+                new TextBlock { Text = author, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brushes.LightSteelBlue },
+                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0,3,0,0) }
+            }}
         };
-        ChatMessages.Children.Add(card);
-        ChatScroll.ScrollToEnd();
+        ChatMessages.Children.Add(card); ChatScroll.ScrollToEnd();
     }
 
     private void RefreshStats_Click(object sender, RoutedEventArgs e) => RefreshMemoryStats();
-
     private void RefreshMemoryStats()
     {
         try
         {
             MEMORYSTATUSEX status = new() { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
             if (!GlobalMemoryStatusEx(ref status)) return;
-            var used = status.ullTotalPhys - status.ullAvailPhys;
-            var percent = status.dwMemoryLoad;
+            var used = status.ullTotalPhys - status.ullAvailPhys; var percent = status.dwMemoryLoad;
             RamText.Text = $"ОЗУ: {FormatBytes(used)} / {FormatBytes(status.ullTotalPhys)} ({percent}%)";
-            RamBar.Value = percent;
-            ControlRamText.Text = $"Использование ОЗУ: {percent}%";
-            ControlRamBar.Value = percent;
+            RamBar.Value = percent; ControlRamText.Text = $"Использование ОЗУ: {percent}%"; ControlRamBar.Value = percent;
         }
         catch { SystemHint.Text = "Не удалось получить показатели памяти."; }
     }
-
     private static string FormatBytes(ulong bytes) => $"{bytes / 1024d / 1024 / 1024:0.0} ГБ";
-
     private void OpenSettings(string uri)
     {
         try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
         catch { SystemHint.Text = "Не удалось открыть настройки Windows."; }
     }
-
     private void Wifi_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:network-wifi");
     private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
     private void Theme_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:personalization-colors");
@@ -201,34 +301,24 @@ public partial class MainWindow : Window
     private void Notifications_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:notifications");
     private void Power_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:powersleep");
 
-    protected override void OnClosed(EventArgs e)
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveNotes();
-        _clockTimer.Stop();
-        base.OnClosed(e);
+        SaveNotes(); SaveClipboardHistory(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop();
     }
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
     {
-        public uint dwLength;
-        public uint dwMemoryLoad;
-        public ulong ullTotalPhys;
-        public ulong ullAvailPhys;
-        public ulong ullTotalPageFile;
-        public ulong ullAvailPageFile;
-        public ulong ullTotalVirtual;
-        public ulong ullAvailVirtual;
-        public ulong ullAvailExtendedVirtual;
+        public uint dwLength, dwMemoryLoad;
+        public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
     }
-
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
-    public sealed class NoteItem
+    public sealed class NoteItem { public string Title { get; set; } = "Новая заметка"; public string Body { get; set; } = ""; }
+    public sealed class ClipboardItem
     {
-        public string Title { get; set; } = "Новая заметка";
-        public string Body { get; set; } = "";
-        public override string ToString() => Title;
+        public string Content { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public string Preview => Content.Length > 95 ? Content[..95].Replace("\r", " ").Replace("\n", " ") + "…" : Content.Replace("\r", " ").Replace("\n", " ");
     }
 }
