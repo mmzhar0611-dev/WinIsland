@@ -41,9 +41,9 @@ public partial class MainWindow : Window
         UpdateClock();
         LoadNotes();
         LoadClipboardHistory();
+        PetsList.ItemsSource = _pets;
         LoadPets();
         LoadTheme();
-        PetsList.ItemsSource = _pets;
         NotesList.ItemsSource = _notes;
         ClipboardList.ItemsSource = _clipboardItems;
         RefreshMemoryStats();
