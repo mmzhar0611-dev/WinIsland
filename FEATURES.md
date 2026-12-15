@@ -10,6 +10,8 @@ The UI and feature inspiration comes from the user's screenshots and public feat
 - [x] Text tools: upper/lower/title case, remove line breaks, normalize spaces, JSON format/minify, Base64 encode/decode
 - [x] Focus timer with 5/15/25/45 minute presets, pause and reset
 - [x] RAM usage monitor
+- [x] Shelf pets: add, select, hide/show, remove and save locally
+- [x] Full island color customization: background, cards and accent HEX colors with presets and persistent settings
 - [x] Quick links to Windows Wi-Fi, Bluetooth, theme, VPN, display, sound, notifications and power settings
 - [x] AI chat interface shell (AI provider is not connected yet)
 
