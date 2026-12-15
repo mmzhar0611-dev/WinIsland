@@ -259,7 +259,7 @@ public partial class MainWindow : Window
         if (IslandShell == null || FoldedOpacitySlider == null || ExpandedOpacitySlider == null) return;
         var enabled = GlassEnabledCheck.IsChecked == true;
         var percent = _isExpanded ? ExpandedOpacitySlider.Value : FoldedOpacitySlider.Value;
-        byte alpha = (byte)Math.Clamp((int)Math.Round((enabled ? percent : 100) * 2.42), 0, 255);
+        byte alpha = enabled ? (byte)Math.Clamp((int)Math.Round(percent * 2.55), 0, 255) : (byte)255;
         IslandShell.Background = new SolidColorBrush(Color.FromArgb(alpha, _themeBackground.R, _themeBackground.G, _themeBackground.B));
         IslandShell.BorderBrush = enabled
             ? new SolidColorBrush(Color.FromArgb(150, 225, 235, 255))
