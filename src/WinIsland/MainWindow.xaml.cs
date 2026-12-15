@@ -125,7 +125,7 @@ public partial class MainWindow : Window
         if (PetPicker.SelectedItem is not ComboBoxItem choice) return;
         var emoji = choice.Tag?.ToString() ?? "🐾";
         var name = choice.Content?.ToString() ?? "Питомец";
-        var pet = new PetItem { Name = name, Emoji = emoji, IsVisible = true };
+        var pet = new PetItem { Name = name, Emoji = emoji, IsVisible = true, Color = emoji == "◕" ? "#FFD54A" : emoji == "✳" ? "#FF8A45" : "#91A7FF" };
         _pets.Add(pet);
         PetsList.SelectedItem = pet;
         SavePets(); UpdateActivePet();
@@ -174,7 +174,12 @@ public partial class MainWindow : Window
     private void Pet_MouseEnter(object sender, MouseEventArgs e)
     {
         if (PetsList.SelectedItem is PetItem pet && pet.IsVisible)
-            PetMoodText.Text = $"{pet.Name} машет тебе лапкой!";
+            PetMoodText.Text = pet.Emoji switch
+            {
+                "◕" => "Пакман охотится за точками! 🟡",
+                "✳" => "Клодик думает над новой идеей… ✨",
+                _ => $"{pet.Name} машет тебе лапкой!"
+            };
     }
 
     private void LoadTheme()
