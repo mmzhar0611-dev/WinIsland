@@ -124,8 +124,8 @@ public partial class MainWindow : Window
 
     private void AnimateIslandSize(bool expanding)
     {
-        var targetWidth = expanding ? 1060.0 : 260.0;
-        var targetHeight = expanding ? 700.0 : 72.0;
+        var targetWidth = expanding ? 940.0 : 260.0;
+        var targetHeight = expanding ? 650.0 : 72.0;
         var duration = TimeSpan.FromMilliseconds(360);
         var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
 
