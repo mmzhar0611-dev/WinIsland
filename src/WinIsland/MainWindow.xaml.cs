@@ -142,7 +142,7 @@ public partial class MainWindow : Window
         if (message.Length == 0) return;
         AddChatBubble("Ты", message, true);
         ChatInput.Clear();
-        AddChatBubble("WinIsland AI", "Интерфейс чата готов. Подключение AI-модели ещё не реализовано — добавим выбор провайдера и безопасное хранение ключа в следующем этапе.", false);
+        AddChatBubble("Система", "Интерфейс чата готов. Подключение AI-модели ещё не реализовано — добавим выбор провайдера и безопасное хранение ключа в следующем этапе.", false);
     }
 
     private void AddChatBubble(string author, string message, bool user)
@@ -172,7 +172,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            MEMORYSTATUSEX status = new();
+            MEMORYSTATUSEX status = new() { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
             if (!GlobalMemoryStatusEx(ref status)) return;
             var used = status.ullTotalPhys - status.ullAvailPhys;
             var percent = status.dwMemoryLoad;
@@ -225,7 +225,7 @@ public partial class MainWindow : Window
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
-    private sealed class NoteItem
+    public sealed class NoteItem
     {
         public string Title { get; set; } = "Новая заметка";
         public string Body { get; set; } = "";
