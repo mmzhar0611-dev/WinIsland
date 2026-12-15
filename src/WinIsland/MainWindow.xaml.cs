@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace WinIsland;
@@ -77,14 +78,45 @@ public partial class MainWindow : Window
     private void ExpandButton_Click(object sender, RoutedEventArgs e)
     {
         _isExpanded = !_isExpanded;
-        Workspace.Visibility = _isExpanded ? Visibility.Visible : Visibility.Collapsed;
-        Width = _isExpanded ? 980 : 260;
-        Height = _isExpanded ? 650 : 72;
-        ExpandButton.Content = _isExpanded ? "⌃" : "⌄";
-        IslandShell.CornerRadius = new CornerRadius(_isExpanded ? 28 : 36);
+        var expanding = _isExpanded;
+        if (expanding) Workspace.Visibility = Visibility.Visible;
+
+        ExpandButton.Content = expanding ? "⌃" : "⌄";
+        IslandShell.CornerRadius = new CornerRadius(expanding ? 28 : 36);
         ApplyGlass(false);
-        PositionIsland();
-        if (_isExpanded) RefreshMemoryStats();
+        if (expanding) RefreshMemoryStats();
+
+        AnimateIslandSize(expanding);
+    }
+
+    private void AnimateIslandSize(bool expanding)
+    {
+        var targetWidth = expanding ? 980.0 : 260.0;
+        var targetHeight = expanding ? 650.0 : 72.0;
+        var duration = TimeSpan.FromMilliseconds(360);
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var widthAnimation = new DoubleAnimation(Width, targetWidth, duration)
+        {
+            EasingFunction = easing,
+            FillBehavior = FillBehavior.Stop
+        };
+        var heightAnimation = new DoubleAnimation(Height, targetHeight, duration)
+        {
+            EasingFunction = easing,
+            FillBehavior = FillBehavior.Stop
+        };
+
+        widthAnimation.Completed += (_, _) =>
+        {
+            Width = targetWidth;
+            Height = targetHeight;
+            if (!expanding) Workspace.Visibility = Visibility.Collapsed;
+            PositionIsland();
+        };
+
+        BeginAnimation(WidthProperty, widthAnimation);
+        BeginAnimation(HeightProperty, heightAnimation);
     }
 
     private void ShowPanel(UIElement panel)
