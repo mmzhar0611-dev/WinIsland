@@ -12,25 +12,25 @@ This roadmap uses the public feature descriptions in the [Island releases](https
 - [ ] System tray icon, startup option, update checker
 - [ ] Keyboard-accessible controls and reduced-motion option
 
-## Features from the reference project
+## Features from the reference project\n- [x] Control Center dashboard with shortcuts to Wi-Fi, Bluetooth, theme, VPN, display, sound, notifications and power settings
 - [ ] Media session: play/pause, next/previous, track and artwork
 - [ ] Lyrics panel with provider attribution
 - [ ] Per-application volume controls
 - [ ] Master volume and monitor brightness controls
-- [ ] CPU, memory, GPU and network activity
+- [ ] CPU, GPU and network activity\n- [x] Basic system RAM usage monitor
 - [ ] Bluetooth device battery cards and low-battery alerts
 - [ ] Clipboard history with pinning, search and exclusions
 - [ ] QR code for local phone-to-PC text and file transfer
 - [ ] Weather for saved cities
 - [ ] Timers with labels, reminders and recurring schedules
-- [ ] Quick notes
+- [x] Quick notes (local autosave and editable notes list)
 - [ ] Windows and supported app notifications
 - [ ] Command palette with safe, allow-listed built-in actions
 - [ ] Hotkey editor
 - [ ] Per-app show/hide rules and full-screen behavior
 - [ ] Optional notch mode
 - [ ] Seasonal themes and decorative effects
-- [ ] Optional AI chat and text tools, with user-provided API keys
+- [x] AI chat interface shell (provider integration pending)\n- [ ] AI chat and text tools with an opt-in provider connection
 
 ## Original additions for WinIsland
 - [ ] Widget marketplace with signed, permission-declared extensions
