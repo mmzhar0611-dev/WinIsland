@@ -1,62 +1,34 @@
 # WinIsland — feature roadmap
 
-This roadmap uses the public feature descriptions in the [Island releases](https://github.com/exuupery/island/releases) as a feature reference. It does not copy Island's source code, assets, branding, or implementation.
+The UI and feature inspiration comes from the user's screenshots and public feature descriptions in [exuupery/island releases](https://github.com/exuupery/island/releases). WinIsland uses its own implementation and design.
 
-## Foundation
-- [x] Transparent always-on-top pill
-- [x] Top-center positioning
-- [x] Live clock
-- [x] Expand/collapse
-- [ ] Smooth spring-like open/close animation
-- [ ] Multi-monitor placement and per-monitor settings
-- [ ] System tray icon, startup option, update checker
-- [ ] Keyboard-accessible controls and reduced-motion option
+## Working in the current build
+- [x] Always-on-top island shell, live clock, expand/collapse
+- [x] Main dashboard and navigation between modules
+- [x] Local notes with autosave, multiple entries, create and delete
+- [x] Opt-in local text clipboard history, search, restore and clear
+- [x] Text tools: upper/lower/title case, remove line breaks, normalize spaces, JSON format/minify, Base64 encode/decode
+- [x] Focus timer with 5/15/25/45 minute presets, pause and reset
+- [x] RAM usage monitor
+- [x] Quick links to Windows Wi-Fi, Bluetooth, theme, VPN, display, sound, notifications and power settings
+- [x] AI chat interface shell (AI provider is not connected yet)
 
-## Features from the reference project\n- [x] Control Center dashboard with shortcuts to Wi-Fi, Bluetooth, theme, VPN, display, sound, notifications and power settings
-- [ ] Media session: play/pause, next/previous, track and artwork
-- [ ] Lyrics panel with provider attribution
-- [ ] Per-application volume controls
-- [ ] Master volume and monitor brightness controls
-- [ ] CPU, GPU and network activity\n- [x] Basic system RAM usage monitor
-- [ ] Bluetooth device battery cards and low-battery alerts
-- [ ] Clipboard history with pinning, search and exclusions
-- [ ] QR code for local phone-to-PC text and file transfer
-- [ ] Weather for saved cities
-- [ ] Timers with labels, reminders and recurring schedules
-- [x] Quick notes (local autosave and editable notes list)
-- [ ] Windows and supported app notifications
-- [ ] Command palette with safe, allow-listed built-in actions
-- [ ] Hotkey editor
-- [ ] Per-app show/hide rules and full-screen behavior
-- [ ] Optional notch mode
-- [ ] Seasonal themes and decorative effects
-- [x] AI chat interface shell (provider integration pending)\n- [ ] AI chat and text tools with an opt-in provider connection
+## Planned modules
+- [ ] Shelf: secure local-network file/text transfer, temporary QR pairing and device confirmation
+- [ ] Home: recently copied entries, shortcuts, volume/device controls, drag-and-drop app/file shortcuts
+- [ ] Rich notes: formatting toolbar, note tabs, reminders and schedule/table support
+- [ ] AI: provider selection, streaming responses, conversation history and protected key storage
+- [ ] Control Center: live Wi-Fi/Bluetooth state, volume controls, brightness and per-app audio
+- [ ] Media controls with track information and artwork
+- [ ] CPU/GPU/network monitoring and Bluetooth battery cards
+- [ ] Weather, notifications and command palette
+- [ ] Tray icon, autostart, hotkeys and multi-monitor placement
+- [ ] Theme editor, widget builder and signed extension system
+- [ ] Game mode and focus profiles
 
-## Original additions for WinIsland
-- [ ] Widget marketplace with signed, permission-declared extensions
-- [ ] Custom widget builder using declarative layouts
-- [ ] Focus sessions with app-specific notification quieting
-- [ ] Game mode profile that minimizes overlay activity and avoids interrupting full-screen games
-- [ ] Audio device profiles and quick output switching
-- [ ] Workspace presets: study, gaming, music and presentation
-- [ ] Modular dashboard with drag-and-drop widget layout
-- [ ] Theme editor with saved palettes, blur strength and animation speed
-- [ ] Local activity timeline for timers and reminders (opt-in)
-- [ ] Export/import settings and widget layouts
-
-## Implementation order
-
-1. Stabilize the shell, tray, settings and startup behavior.
-2. Add media controls, volume and system monitoring.
-3. Add clipboard, notes, timers and reminders.
-4. Add weather, notifications and quick commands.
-5. Add local QR transfer and customization.
-6. Add extension support, profiles and optional AI features.
-
-## Safety and privacy requirements
-
-- Never execute arbitrary text from the command palette as a shell command.
-- Use explicit confirmation for actions that change system settings.
-- Clipboard capture must be opt-in and support excluded applications.
-- QR transfer must require a temporary pairing session and show the connected device.
-- AI/network features must clearly disclose what data leaves the PC.
+## Privacy and safety
+- Clipboard history is opt-in and stored locally; it can be disabled and cleared.
+- No clipboard content is uploaded to an AI service.
+- QR pairing will use a temporary session and explicit device confirmation.
+- AI features will disclose what information is sent to the selected provider.
+- Command actions will use an allow-list rather than executing arbitrary input.
