@@ -28,6 +28,9 @@ public partial class MainWindow : Window
     private string PetsPath => Path.Combine(_dataDirectory, "pets.json");
     private string ThemePath => Path.Combine(_dataDirectory, "theme.json");
     private bool _isExpanded, _loadingNote, _clipboardEnabled, _timerRunning;
+    private Color _themeBackground = Color.FromRgb(11, 13, 18);
+    private Color _themeCard = Color.FromRgb(41, 42, 48);
+    private Color _themeAccent = Color.FromRgb(145, 167, 255);
     private int _selectedNote = -1;
     private int _remainingSeconds = 25 * 60;
 
@@ -66,6 +69,7 @@ public partial class MainWindow : Window
         Height = _isExpanded ? 540 : 64;
         ExpandButton.Content = _isExpanded ? "⌃" : "⌄";
         IslandShell.CornerRadius = new CornerRadius(_isExpanded ? 24 : 32);
+        ApplyGlass(false);
         PositionIsland();
         if (_isExpanded) RefreshMemoryStats();
     }
@@ -161,6 +165,8 @@ public partial class MainWindow : Window
             return;
         }
         ActivePetEmoji.Text = pet.Emoji;
+        ActivePetEmoji.Foreground = TryHexColor(pet.Color, out var petColor) ? new SolidColorBrush(petColor) : new SolidColorBrush(_themeAccent);
+        PetColorInput.Text = pet.Color;
         ActivePetName.Text = pet.Name;
         PetMoodText.Text = "Твой компаньон на полке ✨";
         if (PetVisibleCheck != null) PetVisibleCheck.IsChecked = true;
@@ -183,11 +189,17 @@ public partial class MainWindow : Window
                     ThemeBackgroundInput.Text = theme.Background;
                     ThemeCardInput.Text = theme.Card;
                     ThemeAccentInput.Text = theme.Accent;
+                    GlassEnabledCheck.IsChecked = theme.GlassEnabled;
+                    FoldedOpacitySlider.Value = theme.FoldedOpacity;
+                    ExpandedOpacitySlider.Value = theme.ExpandedOpacity;
+                    IslandScaleSlider.Value = theme.Scale;
                 }
             }
         }
         catch { ThemeStatus.Text = "Не удалось прочитать тему; используются стандартные цвета."; }
         ApplyThemeColors(ThemeBackgroundInput.Text, ThemeCardInput.Text, ThemeAccentInput.Text, false);
+        ApplyGlass(false);
+        ApplyIslandScale(false);
     }
     private void SaveTheme()
     {
@@ -196,7 +208,11 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(_dataDirectory);
             File.WriteAllText(ThemePath, JsonSerializer.Serialize(new ThemeSettings
             {
-                Background = ThemeBackgroundInput.Text, Card = ThemeCardInput.Text, Accent = ThemeAccentInput.Text
+                Background = ThemeBackgroundInput.Text, Card = ThemeCardInput.Text, Accent = ThemeAccentInput.Text,
+                GlassEnabled = GlassEnabledCheck.IsChecked == true,
+                FoldedOpacity = (int)FoldedOpacitySlider.Value,
+                ExpandedOpacity = (int)ExpandedOpacitySlider.Value,
+                Scale = IslandScaleSlider.Value
             }));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ThemeStatus.Text = "Не удалось сохранить тему."; }
@@ -219,22 +235,66 @@ public partial class MainWindow : Window
             if (showStatus) ThemeStatus.Text = "Неверный формат. Используй HEX вида #91A7FF.";
             return;
         }
+        _themeBackground = background;
+        _themeCard = card;
+        _themeAccent = accent;
         var card2 = Color.FromRgb((byte)Math.Min(255, card.R + 13), (byte)Math.Min(255, card.G + 13), (byte)Math.Min(255, card.B + 13));
         Resources["Panel"] = new SolidColorBrush(card);
         Resources["Panel2"] = new SolidColorBrush(card2);
         Resources["Muted"] = new SolidColorBrush(Color.FromRgb(
             (byte)((card.R + 146) / 2), (byte)((card.G + 147) / 2), (byte)((card.B + 157) / 2)));
         Resources["Accent"] = new SolidColorBrush(accent);
-        IslandShell.Background = new SolidColorBrush(Color.FromArgb(242, background.R, background.G, background.B));
-        IslandShell.BorderBrush = new SolidColorBrush(Color.FromArgb(105, accent.R, accent.G, accent.B));
+        ApplyGlass(false);
         ClockText.Foreground = new SolidColorBrush(accent);
         ActivePetName.Foreground = new SolidColorBrush(accent);
         if (showStatus) ThemeStatus.Text = "Тема применена и сохранена. ✨";
     }
+    private void ApplyGlass(bool save)
+    {
+        if (IslandShell == null || FoldedOpacitySlider == null || ExpandedOpacitySlider == null) return;
+        var enabled = GlassEnabledCheck.IsChecked == true;
+        var percent = _isExpanded ? ExpandedOpacitySlider.Value : FoldedOpacitySlider.Value;
+        byte alpha = (byte)Math.Clamp((int)Math.Round((enabled ? percent : 100) * 2.42), 0, 255);
+        IslandShell.Background = new SolidColorBrush(Color.FromArgb(alpha, _themeBackground.R, _themeBackground.G, _themeBackground.B));
+        IslandShell.BorderBrush = enabled
+            ? new SolidColorBrush(Color.FromArgb(150, 225, 235, 255))
+            : new SolidColorBrush(Color.FromArgb(53, 255, 255, 255));
+        var panelAlpha = enabled ? (byte)205 : (byte)255;
+        var panel2Alpha = enabled ? (byte)218 : (byte)255;
+        Resources["Panel"] = new SolidColorBrush(Color.FromArgb(panelAlpha, _themeCard.R, _themeCard.G, _themeCard.B));
+        var card2 = Color.FromRgb((byte)Math.Min(255, _themeCard.R + 13), (byte)Math.Min(255, _themeCard.G + 13), (byte)Math.Min(255, _themeCard.B + 13));
+        Resources["Panel2"] = new SolidColorBrush(Color.FromArgb(panel2Alpha, card2.R, card2.G, card2.B));
+        GlassStatus.Text = enabled
+            ? $"Стекло включено · прозрачность {percent:0}%"
+            : "Стекло выключено · обычные плотные поверхности";
+        if (save) SaveTheme();
+    }
+    private void GlassSettings_Changed(object sender, RoutedEventArgs e)
+    {
+        ApplyGlass(true);
+    }
+    private void GlassSettings_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!IsLoaded) return;
+        ApplyGlass(true);
+    }
+    private void ApplyIslandScale(bool save)
+    {
+        if (IslandScaleSlider == null || ScaleStatus == null) return;
+        var scale = IslandScaleSlider.Value / 100.0;
+        LayoutTransform = new ScaleTransform(scale, scale);
+        ScaleStatus.Text = $"{IslandScaleSlider.Value:0}%";
+        if (save) SaveTheme();
+    }
+    private void IslandScale_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!IsLoaded) return;
+        ApplyIslandScale(true);
+    }
     private void ApplyTheme_Click(object sender, RoutedEventArgs e)
     {
         ApplyThemeColors(ThemeBackgroundInput.Text, ThemeCardInput.Text, ThemeAccentInput.Text, true);
-        if (ThemeStatus.Text.StartsWith("Тема применена")) SaveTheme();
+        if (ThemeStatus.Text.StartsWith("Тема применена")) { SaveTheme(); ApplyGlass(false); }
     }
     private void ThemePreset_Click(object sender, RoutedEventArgs e)
     {
@@ -250,6 +310,20 @@ public partial class MainWindow : Window
         ThemeCardInput.Text = "#292A30";
         ThemeAccentInput.Text = "#91A7FF";
         ApplyTheme_Click(sender, e);
+    }
+    private void ApplyPetColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (PetsList.SelectedItem is not PetItem pet) return;
+        if (!TryHexColor(PetColorInput.Text, out var color))
+        {
+            PetMoodText.Text = "Нужен HEX-цвет вида #FFD54A.";
+            return;
+        }
+        pet.Color = PetColorInput.Text.Trim();
+        ActivePetEmoji.Foreground = new SolidColorBrush(color);
+        PetsList.Items.Refresh();
+        SavePets();
+        PetMoodText.Text = "Цвет питомца обновлён! 🎨";
     }
 
     private void LoadNotes()
@@ -481,8 +555,8 @@ public partial class MainWindow : Window
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
-    public sealed class ThemeSettings { public string Background { get; set; } = "#0B0D12"; public string Card { get; set; } = "#292A30"; public string Accent { get; set; } = "#91A7FF"; }
-    public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string DisplayName => $"{Emoji}  {Name}"; }
+    public sealed class ThemeSettings { public string Background { get; set; } = "#0B0D12"; public string Card { get; set; } = "#292A30"; public string Accent { get; set; } = "#91A7FF"; public bool GlassEnabled { get; set; } = true; public int FoldedOpacity { get; set; } = 94; public int ExpandedOpacity { get; set; } = 92; public double Scale { get; set; } = 100; }
+    public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string Color { get; set; } = "#91A7FF"; public string DisplayName => $"{Emoji}  {Name}"; }
     public sealed class NoteItem { public string Title { get; set; } = "Новая заметка"; public string Body { get; set; } = ""; }
     public sealed class ClipboardItem
     {
