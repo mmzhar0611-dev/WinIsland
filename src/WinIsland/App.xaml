@@ -1,0 +1,10 @@
+<Application x:Class="WinIsland.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="IslandBackground" Color="#F20B0D12"/>
+        <SolidColorBrush x:Key="IslandBorder" Color="#35FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFB36B"/>
+    </Application.Resources>
+</Application>
