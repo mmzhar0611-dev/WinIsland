@@ -16,7 +16,7 @@
             <Setter Property="Margin" Value="2"/><Setter Property="FontSize" Value="12"/><Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style x:Key="TileButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="{StaticResource Panel2}"/>
+            <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="{DynamicResource Panel2}"/>
             <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="10"/>
             <Setter Property="Margin" Value="4"/><Setter Property="FontSize" Value="12"/><Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -52,7 +52,7 @@
                     <ScrollViewer x:Name="HomePanel" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <TextBlock Text="WinIsland" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
-                            <TextBlock Text="Твой быстрый центр управления." Foreground="{StaticResource Muted}" Margin="0,3,0,12"/>
+                            <TextBlock Text="Твой быстрый центр управления." Foreground="{DynamicResource Muted}" Margin="0,3,0,12"/>
                             <UniformGrid Columns="2">
                                 <Button Style="{StaticResource TileButton}" Click="ClipboardTab_Click" Content="▤&#x0a;Буфер обмена&#x0a;История копирования"/>
                                 <Button Style="{StaticResource TileButton}" Click="ShelfTab_Click" Content="▱&#x0a;Полка&#x0a;Передача файлов — скоро"/>
@@ -61,12 +61,12 @@
                                 <Button Style="{StaticResource TileButton}" Click="TimerTab_Click" Content="◷&#x0a;Фокус-таймер&#x0a;Помодоро и напоминания"/>
                                 <Button Style="{StaticResource TileButton}" Click="AiTab_Click" Content="✧&#x0a;AI помощник&#x0a;Подключение провайдера позже"/>
                             </UniformGrid>
-                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
+                            <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
                                 <StackPanel>
-                                    <TextBlock Text="СИСТЕМА" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="СИСТЕМА" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock x:Name="RamText" Text="ОЗУ: получаем данные…" Foreground="White" Margin="0,8,0,3"/>
                                     <ProgressBar x:Name="RamBar" Height="6" Maximum="100"/>
-                                    <TextBlock x:Name="SystemHint" Text="История буфера включается только по твоему согласию." Foreground="{StaticResource Muted}" FontSize="10" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="SystemHint" Text="История буфера включается только по твоему согласию." Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -76,16 +76,16 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <TextBlock Text="История буфера" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
                         <DockPanel Grid.Row="1" Margin="0,8,0,8">
-                            <TextBox x:Name="ClipboardSearch" Height="32" Padding="8,5" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0" TextChanged="ClipboardSearch_Changed"/>
+                            <TextBox x:Name="ClipboardSearch" Height="32" Padding="8,5" Background="{DynamicResource Panel2}" Foreground="White" BorderThickness="0" TextChanged="ClipboardSearch_Changed"/>
                             <Button DockPanel.Dock="Right" Style="{StaticResource TileButton}" Content="Очистить" Click="ClearClipboard_Click"/>
                         </DockPanel>
-                        <ListBox x:Name="ClipboardList" Grid.Row="2" Background="{StaticResource Panel}" Foreground="White" BorderThickness="0"
+                        <ListBox x:Name="ClipboardList" Grid.Row="2" Background="{DynamicResource Panel}" Foreground="White" BorderThickness="0"
                                  SelectionChanged="ClipboardList_SelectionChanged" DisplayMemberPath="Preview"/>
                         <StackPanel Grid.Row="3" Margin="2,8,2,0">
                             <CheckBox x:Name="ClipboardCaptureCheck" Content="Включить локальную историю текста из буфера" Foreground="#FFE2E2E8"
                                       Checked="ClipboardCapture_Changed" Unchecked="ClipboardCapture_Changed"/>
                             <TextBlock Text="Записи хранятся только на этом ПК. Пароли и другие чувствительные данные лучше не копировать при включённой истории."
-                                       Foreground="{StaticResource Muted}" FontSize="9" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                       Foreground="{DynamicResource Muted}" FontSize="9" TextWrapping="Wrap" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
 
@@ -93,26 +93,26 @@
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel>
                             <TextBlock Text="Полка" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
-                            <TextBlock Text="Твои файлы, быстрые действия и маленькие компаньоны." Foreground="{StaticResource Muted}" Margin="0,3,0,8"/>
+                            <TextBlock Text="Твои файлы, быстрые действия и маленькие компаньоны." Foreground="{DynamicResource Muted}" Margin="0,3,0,8"/>
                         </StackPanel>
-                        <Border Grid.Row="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="12" Margin="2,0,2,10">
+                        <Border Grid.Row="1" Background="{DynamicResource Panel}" CornerRadius="14" Padding="12" Margin="2,0,2,10">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ActivePetEmoji" Text="🐱" FontSize="38" VerticalAlignment="Center" Margin="0,0,12,0"
                                            MouseEnter="Pet_MouseEnter"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Name="ActivePetName" Text="Питомец пока не выбран" Foreground="White" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="PetMoodText" Text="Добавь компаньона на полку" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,3,0,0"/>
+                                    <TextBlock x:Name="PetMoodText" Text="Добавь компаньона на полку" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <Button Grid.Column="2" Style="{StaticResource NavButton}" Content="Скрыть" Click="HideActivePet_Click"/>
                             </Grid>
                         </Border>
                         <Grid Grid.Row="2">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="10" Margin="2,0,8,0">
+                            <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="10" Margin="2,0,8,0">
                                 <StackPanel>
-                                    <TextBlock Text="МОИ ПИТОМЦЫ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" Margin="2,0,0,8"/>
-                                    <ComboBox x:Name="PetPicker" Height="32" Background="{StaticResource Panel2}" Foreground="White" SelectedIndex="0">
+                                    <TextBlock Text="МОИ ПИТОМЦЫ" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold" Margin="2,0,0,8"/>
+                                    <ComboBox x:Name="PetPicker" Height="32" Background="{DynamicResource Panel2}" Foreground="White" SelectedIndex="0">
                                         <ComboBoxItem Content="🐱 Котик" Tag="🐱"/>
                                         <ComboBoxItem Content="🐈 Котёнок" Tag="🐈"/>
                                         <ComboBoxItem Content="🦊 Лисёнок" Tag="🦊"/>
@@ -125,20 +125,20 @@
                                         <ComboBoxItem Content="🐉 Дракончик" Tag="🐉"/>
                                     </ComboBox>
                                     <Button Style="{StaticResource TileButton}" Content="+ Добавить питомца" Click="AddPet_Click"/>
-                                    <ListBox x:Name="PetsList" Height="150" Margin="2,8,2,4" Background="{StaticResource Panel2}" Foreground="White"
+                                    <ListBox x:Name="PetsList" Height="150" Margin="2,8,2,4" Background="{DynamicResource Panel2}" Foreground="White"
                                              BorderThickness="0" SelectionChanged="PetsList_SelectionChanged" DisplayMemberPath="DisplayName"/>
                                     <CheckBox x:Name="PetVisibleCheck" Content="Показывать питомца" IsChecked="True" Foreground="White"
                                               Checked="PetVisibility_Changed" Unchecked="PetVisibility_Changed"/>
                                     <Button Style="{StaticResource TileButton}" Content="Удалить выбранного" Click="RemovePet_Click"/>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="14" Margin="0,0,2,0">
+                            <Border Grid.Column="1" Background="{DynamicResource Panel}" CornerRadius="14" Padding="14" Margin="0,0,2,0">
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="ПЕРЕДАЧА ФАЙЛОВ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="ПЕРЕДАЧА ФАЙЛОВ" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock Text="Полка для файлов" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,4"/>
                                     <TextBlock Text="Следующим шагом здесь появится локальная передача файлов между телефоном и ПК через временный QR-код и подтверждение устройства."
-                                               Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Питомцы работают локально и не требуют подключения к интернету." Foreground="{StaticResource Muted}" FontSize="10" Margin="0,12,0,0"/>
+                                               Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Питомцы работают локально и не требуют подключения к интернету." Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,12,0,0"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -148,13 +148,13 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <TextBlock Text="Инструменты текста" Foreground="White" FontSize="19" FontWeight="SemiBold" Grid.ColumnSpan="2"/>
-                        <TextBox x:Name="TextToolInput" Grid.Row="1" Margin="0,10,8,8" Padding="10" Background="{StaticResource Panel}"
+                        <TextBox x:Name="TextToolInput" Grid.Row="1" Margin="0,10,8,8" Padding="10" Background="{DynamicResource Panel}"
                                  Foreground="White" BorderThickness="0" AcceptsReturn="True" TextWrapping="Wrap"
                                  VerticalScrollBarVisibility="Auto" TextChanged="TextToolInput_Changed"
                                  ToolTip="Вставь текст или скопируй его сюда"/>
                         <ScrollViewer Grid.Column="1" Grid.Row="1" Margin="0,10,0,8" VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock Text="ПРЕОБРАЗОВАНИЕ" Foreground="{StaticResource Muted}" FontSize="10" Margin="4"/>
+                                <TextBlock Text="ПРЕОБРАЗОВАНИЕ" Foreground="{DynamicResource Muted}" FontSize="10" Margin="4"/>
                                 <Button Style="{StaticResource TileButton}" Content="ВЕРХНИЙ РЕГИСТР" Click="UpperText_Click"/>
                                 <Button Style="{StaticResource TileButton}" Content="нижний регистр" Click="LowerText_Click"/>
                                 <Button Style="{StaticResource TileButton}" Content="Каждое Слово" Click="TitleText_Click"/>
@@ -167,7 +167,7 @@
                                 <Button Style="{StaticResource TileButton}" Content="Копировать" Click="CopyText_Click"/>
                             </StackPanel>
                         </ScrollViewer>
-                        <TextBlock x:Name="TextStats" Grid.Row="2" Text="0 символов · 0 слов" Foreground="{StaticResource Muted}" FontSize="10"/>
+                        <TextBlock x:Name="TextStats" Grid.Row="2" Text="0 символов · 0 слов" Foreground="{DynamicResource Muted}" FontSize="10"/>
                     </Grid>
 
                     <Grid x:Name="NotesPanel" Visibility="Collapsed">
@@ -181,9 +181,9 @@
                         </DockPanel>
                         <Grid Grid.Row="1">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <ListBox x:Name="NotesList" Background="{StaticResource Panel}" Foreground="White" BorderThickness="0"
+                            <ListBox x:Name="NotesList" Background="{DynamicResource Panel}" Foreground="White" BorderThickness="0"
                                      SelectionChanged="NotesList_SelectionChanged" DisplayMemberPath="Title"/>
-                            <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="12" Padding="10" Margin="8,0,0,0">
+                            <Border Grid.Column="1" Background="{DynamicResource Panel}" CornerRadius="12" Padding="10" Margin="8,0,0,0">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                     <TextBox x:Name="NoteTitle" Background="Transparent" Foreground="White" BorderThickness="0"
@@ -194,7 +194,7 @@
                                 </Grid>
                             </Border>
                         </Grid>
-                        <TextBlock Grid.Row="2" Text="Автосохранение на этом компьютере." Foreground="{StaticResource Muted}" FontSize="10" Margin="4,7,0,0"/>
+                        <TextBlock Grid.Row="2" Text="Автосохранение на этом компьютере." Foreground="{DynamicResource Muted}" FontSize="10" Margin="4,7,0,0"/>
                     </Grid>
 
                     <Grid x:Name="TimerPanel" Visibility="Collapsed">
@@ -211,31 +211,31 @@
                                 <Button Style="{StaticResource TileButton}" Content="Старт / Пауза" Click="TimerStartPause_Click"/>
                                 <Button Style="{StaticResource TileButton}" Content="Сброс" Click="TimerReset_Click"/>
                             </StackPanel>
-                            <TextBlock x:Name="TimerStatus" Text="Время для сосредоточенной работы." Foreground="{StaticResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TimerStatus" Text="Время для сосредоточенной работы." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
 
                     <Grid x:Name="AiPanel" Visibility="Collapsed">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <StackPanel><TextBlock Text="AI помощник" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
-                            <TextBlock Text="Чат-интерфейс. Подключение модели будет отдельным этапом." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,3,0,8"/></StackPanel>
-                        <Border Grid.Row="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="12">
+                            <TextBlock Text="Чат-интерфейс. Подключение модели будет отдельным этапом." Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,3,0,8"/></StackPanel>
+                        <Border Grid.Row="1" Background="{DynamicResource Panel}" CornerRadius="14" Padding="12">
                             <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ChatMessages">
                                 <TextBlock Text="Привет! Интерфейс готов. Настоящие ответы появятся после подключения AI-провайдера." Foreground="#FFE4E5EC" TextWrapping="Wrap"/>
                             </StackPanel></ScrollViewer>
                         </Border>
                         <Grid Grid.Row="2" Margin="0,8,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox x:Name="ChatInput" Height="38" Padding="10,8" Background="{StaticResource Panel2}" Foreground="White"
+                            <TextBox x:Name="ChatInput" Height="38" Padding="10,8" Background="{DynamicResource Panel2}" Foreground="White"
                                      BorderThickness="0" VerticalContentAlignment="Center" KeyDown="ChatInput_KeyDown"/>
                             <Button Grid.Column="1" Style="{StaticResource TileButton}" Content="➤" Margin="6,0,0,0" Click="SendChat_Click"/>
                         </Grid>
-                        <TextBlock Grid.Row="3" Text="Не вводи API-ключи в чат. Подключение будет через защищённые настройки." Foreground="{StaticResource Muted}" FontSize="9" Margin="3,7,3,0"/>
+                        <TextBlock Grid.Row="3" Text="Не вводи API-ключи в чат. Подключение будет через защищённые настройки." Foreground="{DynamicResource Muted}" FontSize="9" Margin="3,7,3,0"/>
                     </Grid>
 
                     <ScrollViewer x:Name="ControlPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <TextBlock Text="Центр управления" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
-                            <TextBlock Text="Быстрые переходы к системным настройкам Windows." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,3,0,10"/>
+                            <TextBlock Text="Быстрые переходы к системным настройкам Windows." Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,3,0,10"/>
                             <UniformGrid Columns="2">
                                 <Button Style="{StaticResource TileButton}" Click="Wifi_Click" Content="◉&#x0a;Wi-Fi&#x0a;Сеть"/>
                                 <Button Style="{StaticResource TileButton}" Click="Bluetooth_Click" Content="ᛒ&#x0a;Bluetooth&#x0a;Устройства"/>
@@ -246,19 +246,19 @@
                                 <Button Style="{StaticResource TileButton}" Click="Notifications_Click" Content="♧&#x0a;Уведомления"/>
                                 <Button Style="{StaticResource TileButton}" Click="Power_Click" Content="⏻&#x0a;Питание"/>
                             </UniformGrid>
-                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
-                                <StackPanel><TextBlock Text="МОНИТОРИНГ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                            <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
+                                <StackPanel><TextBlock Text="МОНИТОРИНГ" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock x:Name="ControlRamText" Text="ОЗУ" Foreground="White" Margin="0,8,0,3"/>
                                     <ProgressBar x:Name="ControlRamBar" Height="6" Maximum="100"/></StackPanel>
                             </Border>
-                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
+                            <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
                                 <StackPanel>
-                                    <TextBlock Text="ВНЕШНИЙ ВИД" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="ВНЕШНИЙ ВИД" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock Text="Цвет оболочки" Foreground="White" FontWeight="SemiBold" Margin="0,8,0,5"/>
                                     <UniformGrid Columns="3">
-                                        <StackPanel Margin="2"><TextBlock Text="Фон" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeBackgroundInput" Text="#0B0D12" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
-                                        <StackPanel Margin="2"><TextBlock Text="Карточки" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeCardInput" Text="#292A30" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
-                                        <StackPanel Margin="2"><TextBlock Text="Акцент" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeAccentInput" Text="#91A7FF" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                        <StackPanel Margin="2"><TextBlock Text="Фон" Foreground="{DynamicResource Muted}" FontSize="10"/><TextBox x:Name="ThemeBackgroundInput" Text="#0B0D12" Padding="6" Background="{DynamicResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                        <StackPanel Margin="2"><TextBlock Text="Карточки" Foreground="{DynamicResource Muted}" FontSize="10"/><TextBox x:Name="ThemeCardInput" Text="#292A30" Padding="6" Background="{DynamicResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                        <StackPanel Margin="2"><TextBlock Text="Акцент" Foreground="{DynamicResource Muted}" FontSize="10"/><TextBox x:Name="ThemeAccentInput" Text="#91A7FF" Padding="6" Background="{DynamicResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
                                     </UniformGrid>
                                     <WrapPanel Margin="0,8,0,2">
                                         <Button Style="{StaticResource TileButton}" Content="Ледяной" Tag="#91A7FF" Click="ThemePreset_Click"/>
@@ -271,7 +271,7 @@
                                         <Button Style="{StaticResource NavButton}" Content="Сбросить" Click="ResetTheme_Click"/>
                                         <Button Style="{StaticResource TileButton}" Content="Применить тему" Click="ApplyTheme_Click"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="ThemeStatus" Text="Изменяй все три цвета и нажми «Применить тему»." Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ThemeStatus" Text="Изменяй все три цвета и нажми «Применить тему»." Foreground="{DynamicResource Muted}" FontSize="10" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
