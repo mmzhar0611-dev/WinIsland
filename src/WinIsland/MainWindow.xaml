@@ -1,6 +1,7 @@
 <Window x:Class="WinIsland.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="WinIsland" Width="260" Height="72" MinWidth="240" MinHeight="72"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
@@ -92,14 +93,14 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <TextBlock Text="РАЗДЕЛЫ" Foreground="#FF727B8D" FontSize="9" FontWeight="Bold" Margin="9,8,0,9"/>
-                            <Button Style="{StaticResource NavButton}" Content="⌂   Главная" HorizontalContentAlignment="Left" Click="HomeTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="▤   Буфер" HorizontalContentAlignment="Left" Click="ClipboardTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="▱   Полка" HorizontalContentAlignment="Left" Click="ShelfTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="T   Текст" HorizontalContentAlignment="Left" Click="TextTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="✎   Заметки" HorizontalContentAlignment="Left" Click="NotesTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="◷   Таймер" HorizontalContentAlignment="Left" Click="TimerTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="✧   AI" HorizontalContentAlignment="Left" Click="AiTab_Click"/>
-                            <Button Style="{StaticResource NavButton}" Content="⚙   Настройки" HorizontalContentAlignment="Left" Click="ControlTab_Click"/>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="HomeTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Home24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Главная"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="ClipboardTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Clipboard24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Буфер"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="ShelfTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Folder24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Полка"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="TextTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="TextT24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Текст"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="NotesTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Note24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Заметки"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="TimerTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Clock24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Таймер"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="AiTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Chat24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="AI"/></StackPanel></Button>
+                            <Button Style="{StaticResource NavButton}" HorizontalContentAlignment="Left" Click="ControlTab_Click"><StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Settings24" FontSize="16" Margin="0,0,12,0"/><TextBlock Text="Настройки"/></StackPanel></Button>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
