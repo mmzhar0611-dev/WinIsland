@@ -57,6 +57,15 @@ public partial class MainWindow : Window
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e) => PositionIsland();
+
+    private void Island_DragMove(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed)
+        {
+            try { DragMove(); }
+            catch (InvalidOperationException) { }
+        }
+    }
     private void PositionIsland()
     {
         var area = SystemParameters.WorkArea;
