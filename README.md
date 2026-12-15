@@ -1,2 +1,44 @@
 # WinIsland
-A customizable Dynamic Island-style desktop overlay for Windows 11.
+
+A native, customizable Dynamic Island-style desktop overlay for Windows 10/11.
+
+WinIsland is an independent project. Its feature roadmap is informed by the public feature descriptions in [exuupery/island releases](https://github.com/exuupery/island/releases), but this repository uses its own implementation, UI, and code.
+
+## Current status
+
+- [x] WPF/.NET desktop application scaffold
+- [x] Always-on-top transparent island window
+- [x] Top-center positioning
+- [x] Live clock
+- [x] Expand/collapse interaction
+- [x] Windows CI build workflow
+- [ ] Settings window and tray integration
+- [ ] Media controls and per-app volume
+- [ ] System monitoring and device battery
+- [ ] Clipboard, notes, timers, reminders
+- [ ] Weather and notifications
+- [ ] QR-based local phone transfer
+
+The feature checklist and planned original additions are tracked in [FEATURES.md](FEATURES.md).
+
+## Build
+
+Requires the .NET 10 SDK and Windows.
+
+```powershell
+dotnet build src/WinIsland/WinIsland.csproj -c Release
+dotnet run --project src/WinIsland/WinIsland.csproj
+```
+
+A Windows x64 self-contained publish is produced by the GitHub Actions workflow.
+
+## Privacy principles
+
+- Local-first storage for personal data.
+- No analytics by default.
+- AI integrations, if added, will be opt-in and use keys supplied by the user.
+- Phone transfer is planned as a local-network feature; no third-party relay by default.
+
+## License
+
+The project license will be selected before the first public binary release.
