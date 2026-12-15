@@ -90,18 +90,58 @@
                     </Grid>
 
                     <Grid x:Name="ShelfPanel" Visibility="Collapsed">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
-                            <TextBlock Text="Полка" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Передача файлов между телефоном и компьютером по локальной сети."
-                                       Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8"/>
-                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="16" Margin="4">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Полка" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Твои файлы, быстрые действия и маленькие компаньоны." Foreground="{StaticResource Muted}" Margin="0,3,0,8"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="12" Margin="2,0,2,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ActivePetEmoji" Text="🐱" FontSize="38" VerticalAlignment="Center" Margin="0,0,12,0"
+                                           MouseEnter="Pet_MouseEnter"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ActivePetName" Text="Питомец пока не выбран" Foreground="White" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="PetMoodText" Text="Добавь компаньона на полку" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource NavButton}" Content="Скрыть" Click="HideActivePet_Click"/>
+                            </Grid>
+                        </Border>
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="10" Margin="2,0,8,0">
                                 <StackPanel>
-                                    <TextBlock Text="Модуль передачи готовится" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Следующий этап — временный QR-код, подтверждение сопряжения и передача файлов без облачного сервера."
-                                               Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    <TextBlock Text="МОИ ПИТОМЦЫ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" Margin="2,0,0,8"/>
+                                    <ComboBox x:Name="PetPicker" Height="32" Background="{StaticResource Panel2}" Foreground="White" SelectedIndex="0">
+                                        <ComboBoxItem Content="🐱 Котик" Tag="🐱"/>
+                                        <ComboBoxItem Content="🐈 Котёнок" Tag="🐈"/>
+                                        <ComboBoxItem Content="🦊 Лисёнок" Tag="🦊"/>
+                                        <ComboBoxItem Content="🐼 Панда" Tag="🐼"/>
+                                        <ComboBoxItem Content="🦦 Выдра" Tag="🦦"/>
+                                        <ComboBoxItem Content="🐸 Лягушонок" Tag="🐸"/>
+                                        <ComboBoxItem Content="🐰 Кролик" Tag="🐰"/>
+                                        <ComboBoxItem Content="🐧 Пингвин" Tag="🐧"/>
+                                        <ComboBoxItem Content="🐹 Хомяк" Tag="🐹"/>
+                                        <ComboBoxItem Content="🐉 Дракончик" Tag="🐉"/>
+                                    </ComboBox>
+                                    <Button Style="{StaticResource TileButton}" Content="+ Добавить питомца" Click="AddPet_Click"/>
+                                    <ListBox x:Name="PetsList" Height="150" Margin="2,8,2,4" Background="{StaticResource Panel2}" Foreground="White"
+                                             BorderThickness="0" SelectionChanged="PetsList_SelectionChanged" DisplayMemberPath="DisplayName"/>
+                                    <CheckBox x:Name="PetVisibleCheck" Content="Показывать питомца" IsChecked="True" Foreground="White"
+                                              Checked="PetVisibility_Changed" Unchecked="PetVisibility_Changed"/>
+                                    <Button Style="{StaticResource TileButton}" Content="Удалить выбранного" Click="RemovePet_Click"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="14" Margin="0,0,2,0">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="ПЕРЕДАЧА ФАЙЛОВ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="Полка для файлов" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                                    <TextBlock Text="Следующим шагом здесь появится локальная передача файлов между телефоном и ПК через временный QR-код и подтверждение устройства."
+                                               Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Питомцы работают локально и не требуют подключения к интернету." Foreground="{StaticResource Muted}" FontSize="10" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Grid>
 
                     <Grid x:Name="TextPanel" Visibility="Collapsed">
@@ -210,6 +250,29 @@
                                 <StackPanel><TextBlock Text="МОНИТОРИНГ" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock x:Name="ControlRamText" Text="ОЗУ" Foreground="White" Margin="0,8,0,3"/>
                                     <ProgressBar x:Name="ControlRamBar" Height="6" Maximum="100"/></StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
+                                <StackPanel>
+                                    <TextBlock Text="ВНЕШНИЙ ВИД" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="Цвет оболочки" Foreground="White" FontWeight="SemiBold" Margin="0,8,0,5"/>
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="2"><TextBlock Text="Фон" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeBackgroundInput" Text="#0B0D12" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                        <StackPanel Margin="2"><TextBlock Text="Карточки" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeCardInput" Text="#292A30" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                        <StackPanel Margin="2"><TextBlock Text="Акцент" Foreground="{StaticResource Muted}" FontSize="10"/><TextBox x:Name="ThemeAccentInput" Text="#91A7FF" Padding="6" Background="{StaticResource Panel2}" Foreground="White" BorderThickness="0"/></StackPanel>
+                                    </UniformGrid>
+                                    <WrapPanel Margin="0,8,0,2">
+                                        <Button Style="{StaticResource TileButton}" Content="Ледяной" Tag="#91A7FF" Click="ThemePreset_Click"/>
+                                        <Button Style="{StaticResource TileButton}" Content="Мята" Tag="#54D6B2" Click="ThemePreset_Click"/>
+                                        <Button Style="{StaticResource TileButton}" Content="Фиолетовый" Tag="#B58CFF" Click="ThemePreset_Click"/>
+                                        <Button Style="{StaticResource TileButton}" Content="Розовый" Tag="#FF86B7" Click="ThemePreset_Click"/>
+                                        <Button Style="{StaticResource TileButton}" Content="Оранжевый" Tag="#FFAE68" Click="ThemePreset_Click"/>
+                                    </WrapPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource NavButton}" Content="Сбросить" Click="ResetTheme_Click"/>
+                                        <Button Style="{StaticResource TileButton}" Content="Применить тему" Click="ApplyTheme_Click"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="ThemeStatus" Text="Изменяй все три цвета и нажми «Применить тему»." Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap"/>
+                                </StackPanel>
                             </Border>
                         </StackPanel>
                     </ScrollViewer>
