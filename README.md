@@ -31,7 +31,7 @@ dotnet build src/WinIsland/WinIsland.csproj -c Release
 dotnet run --project src/WinIsland/WinIsland.csproj
 ```
 
-A Windows x64 self-contained publish is produced by the GitHub Actions workflow.
+The GitHub Actions workflow builds both a self-contained Windows x64 app and a per-user Windows installer (`WinIsland-Setup.exe`) using Inno Setup. Download the `WinIsland-Windows-x64` artifact from a successful Actions run. The installer does not require administrator privileges and can optionally create a desktop shortcut.
 
 ## Privacy principles
 
