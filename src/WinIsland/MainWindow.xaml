@@ -122,6 +122,8 @@
                                     <TextBlock Text="СИСТЕМА" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock x:Name="RamText" Text="ОЗУ: получаем данные…" Foreground="White" Margin="0,8,0,3"/>
                                     <ProgressBar x:Name="RamBar" Height="6" Maximum="100"/>
+                                    <TextBlock x:Name="SystemCpuText" Text="Процессор: измеряем…" Foreground="White" Margin="0,10,0,3"/>
+                                    <ProgressBar x:Name="SystemCpuBar" Height="6" Maximum="100"/>
                                     <TextBlock x:Name="SystemHint" Text="История буфера включается только по твоему согласию." Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -267,6 +269,8 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="340">
                             <TextBlock Text="Фокус-таймер" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="TimerDisplay" Text="25:00" Foreground="#FFFFC35B" FontSize="48" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12"/>
+                            <TextBox x:Name="TimerTaskInput" Text="Фокус-сессия" Width="280" Height="34" Padding="9,6" HorizontalContentAlignment="Center" Background="{DynamicResource Panel2}" Foreground="White" BorderThickness="0" Margin="0,0,0,10"/>
+                            <TextBlock x:Name="TimerTaskDisplay" Text="Фокус-сессия" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button Style="{StaticResource TileButton}" Content="5 мин" Tag="5" Click="TimerPreset_Click"/>
                                 <Button Style="{StaticResource TileButton}" Content="15 мин" Tag="15" Click="TimerPreset_Click"/>
@@ -315,7 +319,9 @@
                             <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
                                 <StackPanel><TextBlock Text="МОНИТОРИНГ" Foreground="{DynamicResource Muted}" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock x:Name="ControlRamText" Text="ОЗУ" Foreground="White" Margin="0,8,0,3"/>
-                                    <ProgressBar x:Name="ControlRamBar" Height="6" Maximum="100"/></StackPanel>
+                                    <ProgressBar x:Name="ControlRamBar" Height="6" Maximum="100"/>
+                                    <TextBlock x:Name="ControlCpuText" Text="Процессор" Foreground="White" Margin="0,10,0,3"/>
+                                    <ProgressBar x:Name="ControlCpuBar" Height="6" Maximum="100"/></StackPanel>
                             </Border>
                             <Border Background="{DynamicResource Panel}" CornerRadius="14" Padding="13" Margin="4,8,4,4">
                                 <StackPanel>
