@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _petAnimationTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
     private readonly DispatcherTimer _systemStatsTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _hoverExpandTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private readonly DispatcherTimer _hoverCollapseTimer = new() { Interval = TimeSpan.FromMilliseconds(320) };
     private long _lastIdleTime, _lastKernelTime, _lastUserTime;
     private bool _hasCpuSample;
     private int _petAnimationFrame;
@@ -50,6 +52,8 @@ public partial class MainWindow : Window
         _petAnimationTimer.Tick += (_, _) => AnimateShelfPet();
         _petAnimationTimer.Start();
         _systemStatsTimer.Tick += (_, _) => RefreshMemoryStats();
+        _hoverExpandTimer.Tick += HoverExpand_Tick;
+        _hoverCollapseTimer.Tick += HoverCollapse_Tick;
         _systemStatsTimer.Start();
         UpdateClock();
         LoadNotes();
@@ -80,24 +84,48 @@ public partial class MainWindow : Window
     }
     private void UpdateClock() => ClockText.Text = DateTime.Now.ToString("HH:mm");
 
-    private void ExpandButton_Click(object sender, RoutedEventArgs e)
-    {
-        _isExpanded = !_isExpanded;
-        var expanding = _isExpanded;
-        if (expanding) Workspace.Visibility = Visibility.Visible;
+    private void ExpandButton_Click(object sender, RoutedEventArgs e) => SetIslandExpanded(!_isExpanded);
 
+    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _hoverCollapseTimer.Stop();
+        if (!_isExpanded) _hoverExpandTimer.Start();
+    }
+
+    private void Island_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _hoverExpandTimer.Stop();
+        if (_isExpanded) _hoverCollapseTimer.Start();
+    }
+
+    private void SetIslandExpanded(bool expanding)
+    {
+        if (_isExpanded == expanding) return;
+        _isExpanded = expanding;
+        if (expanding) Workspace.Visibility = Visibility.Visible;
         ExpandButton.Content = expanding ? "⌃" : "⌄";
-        IslandShell.CornerRadius = new CornerRadius(expanding ? 28 : 36);
+        IslandShell.CornerRadius = new CornerRadius(expanding ? 26 : 32);
         ApplyGlass(false);
         if (expanding) RefreshMemoryStats();
-
         AnimateIslandSize(expanding);
+    }
+
+    private void HoverExpand_Tick(object? sender, EventArgs e)
+    {
+        _hoverExpandTimer.Stop();
+        if (IslandShell.IsMouseOver && !_isExpanded) SetIslandExpanded(true);
+    }
+
+    private void HoverCollapse_Tick(object? sender, EventArgs e)
+    {
+        _hoverCollapseTimer.Stop();
+        if (!IslandShell.IsMouseOver && _isExpanded) SetIslandExpanded(false);
     }
 
     private void AnimateIslandSize(bool expanding)
     {
-        var targetWidth = expanding ? 980.0 : 260.0;
-        var targetHeight = expanding ? 650.0 : 72.0;
+        var targetWidth = expanding ? 1060.0 : 260.0;
+        var targetHeight = expanding ? 700.0 : 72.0;
         var duration = TimeSpan.FromMilliseconds(360);
         var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
 
@@ -668,7 +696,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop(); _petAnimationTimer.Stop(); _systemStatsTimer.Stop();
+        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop(); _petAnimationTimer.Stop(); _systemStatsTimer.Stop(); _hoverExpandTimer.Stop(); _hoverCollapseTimer.Stop();
     }
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
