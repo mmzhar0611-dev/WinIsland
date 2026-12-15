@@ -58,7 +58,7 @@
                            Foreground="#99FFFFFF"
                            FontSize="10"
                            FontWeight="Bold"
-                           LetterSpacing="2"/>
+                           />
                 <TextBlock Text="Your desktop, at a glance."
                            Foreground="White"
                            FontSize="14"
