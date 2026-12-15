@@ -28,7 +28,7 @@
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="ClockText" Text="12:34" Foreground="White" FontSize="16"
-                           FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                           FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" MouseLeftButtonDown="Island_DragMove" Cursor="SizeAll"/>
                 <Ellipse Grid.Column="1" Width="7" Height="7" Fill="#FFFFB36B" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 <Button Grid.Column="2" x:Name="ExpandButton" Content="⌄" Foreground="#BFFFFFFF"
                         Background="Transparent" BorderThickness="0" FontSize="16" Padding="8,0,0,0"
