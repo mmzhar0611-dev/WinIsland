@@ -8,7 +8,7 @@ WinIsland is an independent project. Its feature roadmap is informed by the publ
 
 - [x] WPF/.NET desktop application scaffold
 - [x] Always-on-top transparent island window
-- [x] Top-center positioning
+- [x] Top-center default positioning with drag-to-reposition
 - [x] Live clock
 - [x] Expand/collapse interaction
 - [x] Windows CI build workflow
@@ -20,7 +20,7 @@ WinIsland is an independent project. Its feature roadmap is informed by the publ
 - [ ] Weather and notifications
 - [ ] QR-based local phone transfer
 
-The feature checklist and planned original additions are tracked in [FEATURES.md](FEATURES.md). The current glass toggle controls transparency and tinted surfaces; true live backdrop blur is still planned.
+The current app includes local notes, opt-in clipboard history, text utilities, a focus timer, RAM monitoring, shelf pets, theme customization, and quick Windows settings links. The island can be dragged by its clock to reposition it. The current glass toggle controls transparency and tinted surfaces; true live backdrop blur is still planned. See [FEATURES.md](FEATURES.md) for the detailed checklist.
 
 ## Build
 
