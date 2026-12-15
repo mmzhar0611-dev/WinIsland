@@ -12,6 +12,7 @@ WinIsland is an independent project. Its feature roadmap is informed by the publ
 - [x] Live clock
 - [x] Expand/collapse interaction
 - [x] Windows CI build workflow
+- [x] Appearance settings: custom palette, optional translucent glass-like mode, folded/expanded opacity, island scale and shelf mascot colors
 - [ ] Settings window and tray integration
 - [ ] Media controls and per-app volume
 - [ ] System monitoring and device battery
@@ -19,7 +20,7 @@ WinIsland is an independent project. Its feature roadmap is informed by the publ
 - [ ] Weather and notifications
 - [ ] QR-based local phone transfer
 
-The feature checklist and planned original additions are tracked in [FEATURES.md](FEATURES.md).
+The feature checklist and planned original additions are tracked in [FEATURES.md](FEATURES.md). The current glass toggle controls transparency and tinted surfaces; true live backdrop blur is still planned.
 
 ## Build
 
