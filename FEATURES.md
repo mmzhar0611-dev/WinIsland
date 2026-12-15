@@ -3,7 +3,7 @@
 The UI and feature inspiration comes from the user's screenshots and public feature descriptions in [exuupery/island releases](https://github.com/exuupery/island/releases). WinIsland uses its own implementation and design.
 
 ## Working in the current build
-- [x] Always-on-top island shell, live clock, expand/collapse
+- [x] Always-on-top island shell, live clock, expand/collapse, drag-to-reposition
 - [x] Main dashboard and navigation between modules
 - [x] Local notes with autosave, multiple entries, create and delete
 - [x] Opt-in local text clipboard history, search, restore and clear
