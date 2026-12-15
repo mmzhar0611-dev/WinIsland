@@ -110,12 +110,12 @@
                             <TextBlock Text="WinIsland" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
                             <TextBlock Text="Твой быстрый центр управления." Foreground="{DynamicResource Muted}" Margin="0,3,0,12"/>
                             <UniformGrid Columns="2">
-                                <Button Style="{StaticResource TileButton}" Click="ClipboardTab_Click" Content="▤&#x0a;Буфер обмена&#x0a;История копирования"/>
-                                <Button Style="{StaticResource TileButton}" Click="ShelfTab_Click" Content="▱&#x0a;Полка&#x0a;Передача файлов — скоро"/>
-                                <Button Style="{StaticResource TileButton}" Click="TextTab_Click" Content="T&#x0a;Инструменты текста&#x0a;Форматирование и JSON"/>
-                                <Button Style="{StaticResource TileButton}" Click="NotesTab_Click" Content="✎&#x0a;Заметки&#x0a;Локальное сохранение"/>
-                                <Button Style="{StaticResource TileButton}" Click="TimerTab_Click" Content="◷&#x0a;Фокус-таймер&#x0a;Помодоро и напоминания"/>
-                                <Button Style="{StaticResource TileButton}" Click="AiTab_Click" Content="✧&#x0a;AI помощник&#x0a;Подключение провайдера позже"/>
+                                <Button Style="{StaticResource TileButton}" Click="ClipboardTab_Click"><StackPanel><ui:SymbolIcon Symbol="Clipboard24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="Буфер обмена" FontWeight="SemiBold"/><TextBlock Text="История копирования" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
+                                <Button Style="{StaticResource TileButton}" Click="ShelfTab_Click"><StackPanel><ui:SymbolIcon Symbol="Folder24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="Полка" FontWeight="SemiBold"/><TextBlock Text="Быстрый доступ к питомцам" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
+                                <Button Style="{StaticResource TileButton}" Click="TextTab_Click"><StackPanel><ui:SymbolIcon Symbol="TextT24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="Инструменты текста" FontWeight="SemiBold"/><TextBlock Text="Форматирование и JSON" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
+                                <Button Style="{StaticResource TileButton}" Click="NotesTab_Click"><StackPanel><ui:SymbolIcon Symbol="Note24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="Заметки" FontWeight="SemiBold"/><TextBlock Text="Локальное сохранение" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
+                                <Button Style="{StaticResource TileButton}" Click="TimerTab_Click"><StackPanel><ui:SymbolIcon Symbol="Clock24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="Фокус-таймер" FontWeight="SemiBold"/><TextBlock Text="Таймер продуктивности" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
+                                <Button Style="{StaticResource TileButton}" Click="AiTab_Click"><StackPanel><ui:SymbolIcon Symbol="Chat24" FontSize="22" Margin="0,0,0,9"/><TextBlock Text="AI помощник" FontWeight="SemiBold"/><TextBlock Text="Чат-интерфейс" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/></StackPanel></Button>
                             </UniformGrid>
                             <Border Background="{DynamicResource Panel}" CornerRadius="18" Padding="16" Margin="5,10,5,5">
                                 <StackPanel>
