@@ -21,6 +21,9 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromMilliseconds(900) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _petAnimationTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
+    private readonly DispatcherTimer _systemStatsTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private long _lastIdleTime, _lastKernelTime, _lastUserTime;
+    private bool _hasCpuSample;
     private int _petAnimationFrame;
     private readonly ObservableCollection<NoteItem> _notes = new();
     private readonly ObservableCollection<ClipboardItem> _clipboardItems = new();
@@ -46,6 +49,8 @@ public partial class MainWindow : Window
         _focusTimer.Tick += (_, _) => TickFocusTimer();
         _petAnimationTimer.Tick += (_, _) => AnimateShelfPet();
         _petAnimationTimer.Start();
+        _systemStatsTimer.Tick += (_, _) => RefreshMemoryStats();
+        _systemStatsTimer.Start();
         UpdateClock();
         LoadNotes();
         LoadClipboardHistory();
@@ -551,17 +556,19 @@ public partial class MainWindow : Window
     {
         if (sender is not Button button || !int.TryParse(button.Tag?.ToString(), out var minutes)) return;
         _focusTimer.Stop(); _timerRunning = false; _remainingSeconds = minutes * 60; UpdateTimerDisplay();
-        TimerStatus.Text = $"Установлено {minutes} минут.";
+        TimerTaskDisplay.Text = GetTimerTask();
+        TimerStatus.Text = $"Установлено {minutes} минут · {GetTimerTask()}.";
     }
     private void TimerStartPause_Click(object sender, RoutedEventArgs e)
     {
         _timerRunning = !_timerRunning;
-        if (_timerRunning) { _focusTimer.Start(); TimerStatus.Text = "Фокус-сессия идёт."; }
+        TimerTaskDisplay.Text = GetTimerTask();
+        if (_timerRunning) { _focusTimer.Start(); TimerStatus.Text = $"Фокус-сессия идёт: {GetTimerTask()}."; }
         else { _focusTimer.Stop(); TimerStatus.Text = "Таймер на паузе."; }
     }
     private void TimerReset_Click(object sender, RoutedEventArgs e)
     {
-        _focusTimer.Stop(); _timerRunning = false; _remainingSeconds = 25 * 60; UpdateTimerDisplay(); TimerStatus.Text = "Таймер сброшен.";
+        _focusTimer.Stop(); _timerRunning = false; _remainingSeconds = 25 * 60; UpdateTimerDisplay(); TimerTaskDisplay.Text = GetTimerTask(); TimerStatus.Text = "Таймер сброшен.";
     }
     private void TickFocusTimer()
     {
@@ -569,12 +576,17 @@ public partial class MainWindow : Window
         UpdateTimerDisplay();
         if (_remainingSeconds == 0)
         {
-            _focusTimer.Stop(); _timerRunning = false; TimerStatus.Text = "Время вышло! Сделай небольшой перерыв.";
+            _focusTimer.Stop(); _timerRunning = false; TimerStatus.Text = $"Задача «{GetTimerTask()}» завершена! Сделай небольшой перерыв.";
             System.Media.SystemSounds.Asterisk.Play();
             MessageBox.Show(this, "Фокус-сессия завершена.", "WinIsland", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
-    private void UpdateTimerDisplay() => TimerDisplay.Text = $"{_remainingSeconds / 60:00}:{_remainingSeconds % 60:00}";
+    private string GetTimerTask() => string.IsNullOrWhiteSpace(TimerTaskInput.Text) ? "Фокус-сессия" : TimerTaskInput.Text.Trim();
+    private void UpdateTimerDisplay()
+    {
+        TimerDisplay.Text = $"{_remainingSeconds / 60:00}:{_remainingSeconds % 60:00}";
+        if (TimerTaskDisplay != null) TimerTaskDisplay.Text = GetTimerTask();
+    }
 
     private void SendChat_Click(object sender, RoutedEventArgs e) => SendChatMessage();
     private void ChatInput_KeyDown(object sender, KeyEventArgs e)
@@ -610,12 +622,34 @@ public partial class MainWindow : Window
         try
         {
             MEMORYSTATUSEX status = new() { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
-            if (!GlobalMemoryStatusEx(ref status)) return;
-            var used = status.ullTotalPhys - status.ullAvailPhys; var percent = status.dwMemoryLoad;
-            RamText.Text = $"ОЗУ: {FormatBytes(used)} / {FormatBytes(status.ullTotalPhys)} ({percent}%)";
-            RamBar.Value = percent; ControlRamText.Text = $"Использование ОЗУ: {percent}%"; ControlRamBar.Value = percent;
+            if (GlobalMemoryStatusEx(ref status))
+            {
+                var used = status.ullTotalPhys - status.ullAvailPhys;
+                var percent = status.dwMemoryLoad;
+                RamText.Text = $"ОЗУ: {FormatBytes(used)} / {FormatBytes(status.ullTotalPhys)} ({percent}%)";
+                RamBar.Value = percent;
+                ControlRamText.Text = $"Использование ОЗУ: {percent}%";
+                ControlRamBar.Value = percent;
+            }
+            if (GetSystemTimes(out var idle, out var kernel, out var user))
+            {
+                if (_hasCpuSample)
+                {
+                    var idleDelta = idle - _lastIdleTime;
+                    var totalDelta = (kernel - _lastKernelTime) + (user - _lastUserTime);
+                    if (totalDelta > 0)
+                    {
+                        var cpu = Math.Clamp((int)Math.Round(100.0 * (totalDelta - idleDelta) / totalDelta), 0, 100);
+                        SystemCpuText.Text = $"Процессор: {cpu}%";
+                        SystemCpuBar.Value = cpu;
+                        ControlCpuText.Text = $"Загрузка процессора: {cpu}%";
+                        ControlCpuBar.Value = cpu;
+                    }
+                }
+                _lastIdleTime = idle; _lastKernelTime = kernel; _lastUserTime = user; _hasCpuSample = true;
+            }
         }
-        catch { SystemHint.Text = "Не удалось получить показатели памяти."; }
+        catch { SystemHint.Text = "Не удалось получить показатели системы."; }
     }
     private static string FormatBytes(ulong bytes) => $"{bytes / 1024d / 1024 / 1024:0.0} ГБ";
     private void OpenSettings(string uri)
@@ -634,7 +668,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop(); _petAnimationTimer.Stop();
+        SaveNotes(); SaveClipboardHistory(); SavePets(); _clockTimer.Stop(); _clipboardTimer.Stop(); _focusTimer.Stop(); _petAnimationTimer.Stop(); _systemStatsTimer.Stop();
     }
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
@@ -644,6 +678,10 @@ public partial class MainWindow : Window
     }
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetSystemTimes(out long idleTime, out long kernelTime, out long userTime);
 
     public sealed class ThemeSettings { public string Background { get; set; } = "#0B0D12"; public string Card { get; set; } = "#292A30"; public string Accent { get; set; } = "#91A7FF"; public bool GlassEnabled { get; set; } = true; public int FoldedOpacity { get; set; } = 94; public int ExpandedOpacity { get; set; } = 92; public double Scale { get; set; } = 100; }
     public sealed class PetItem { public string Name { get; set; } = "Котик"; public string Emoji { get; set; } = "🐱"; public bool IsVisible { get; set; } = true; public string Color { get; set; } = "#91A7FF"; public string DisplayName => Emoji == "claudecode" ? $"🟠  {Name}" : $"{Emoji}  {Name}"; }
