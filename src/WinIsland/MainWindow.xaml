@@ -98,8 +98,13 @@
                         <Border Grid.Row="1" Background="{DynamicResource Panel}" CornerRadius="14" Padding="12" Margin="2,0,2,10">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock x:Name="ActivePetEmoji" Text="🐱" FontSize="38" VerticalAlignment="Center" Margin="0,0,12,0"
-                                           MouseEnter="Pet_MouseEnter"/>
+                                <Grid Width="38" Height="38" VerticalAlignment="Center" Margin="0,0,12,0" MouseEnter="Pet_MouseEnter">
+                                    <TextBlock x:Name="ActivePetEmoji" Text="🐱" FontSize="34" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <!-- Claude Code mark from LobeHub Icons (MIT); original brand color #D97757. -->
+                                    <Path x:Name="ActivePetClaudePath"
+                                          Data="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6v2.921H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"
+                                          Fill="#D97757" Stretch="Uniform" Width="36" Height="36" Visibility="Collapsed"/>
+                                </Grid>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Name="ActivePetName" Text="Питомец пока не выбран" Foreground="White" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="PetMoodText" Text="Добавь компаньона на полку" Foreground="{DynamicResource Muted}" FontSize="10" Margin="0,3,0,0"/>
@@ -124,7 +129,7 @@
                                         <ComboBoxItem Content="🐹 Хомяк" Tag="🐹"/>
                                         <ComboBoxItem Content="🐉 Дракончик" Tag="🐉"/>
                                         <ComboBoxItem Content="◕ Пакман" Tag="◕"/>
-                                        <ComboBoxItem Content="✳ Клодик" Tag="✳"/>
+                                        <ComboBoxItem Content="Claude Code" Tag="claudecode"/>
                                     </ComboBox>
                                     <Button Style="{StaticResource TileButton}" Content="+ Добавить питомца" Click="AddPet_Click"/>
                                     <ListBox x:Name="PetsList" Height="150" Margin="2,8,2,4" Background="{DynamicResource Panel2}" Foreground="White"
